@@ -1,17 +1,17 @@
 {
   "name": "moveit2_tutorials_devcontainer",
   "dockerComposeFile": ["../.docker/docker-compose.yml"],
-  "service": "gpu",
+  "service": "cpu",
+  "runServices": ["cpu"],
+  "overrideCommand": true,
   "shutdownAction": "stopCompose",
   "workspaceFolder": "/root/ws_moveit",
   "remoteUser": "root",
   "mounts": [
-    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
-    "source=${localEnv:HOME}/.Xauthority,target=/home/root/.Xauthority,type=bind",
     "source=${localWorkspaceFolder},target=/root/ws_moveit/src/moveit2_tutorials,type=bind,consistency=cached"
   ],
   "remoteEnv": {
-    "ROS_DISTRO": "jazzy"
+    "DOCKER_IMAGE": "lyrical-source"
   },
   "containerEnv": {
     "RCUTILS_COLORIZED_OUTPUT": "1",
@@ -19,7 +19,6 @@
     "DISPLAY": "${localEnv:DISPLAY}",
     "LIBGL_ALWAYS_SOFTWARE": "1"
   },
-  "initializeCommand": "bash .devcontainer/initializeCommand.sh",
   "customizations": {
     "vscode": {
       "extensions": [
