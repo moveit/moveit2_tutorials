@@ -3,11 +3,9 @@ repositories:
     type: git
     url: https://github.com/moveit/moveit_visual_tools
     version: ros2
-  rviz_visual_tools:
-    type: git
-    url: https://github.com/PickNikRobotics/rviz_visual_tools.git
-    version: ros2
-  # Remove ros2_kortex when rolling binaries are available.
+  # Remove ros2_kortex when Rolling, Kilted and Lyrical binaries are available.
+  # kortex_moveit_config/kinova_gen3_7dof_robotiq_2f_85_moveit_config is needed
+  # by the Quickstart in RViz tutorial.
   ros2_kortex:
     type: git
     url: https://github.com/Tobias-Fischer/ros2_kortex.git
@@ -17,6 +15,8 @@ repositories:
     type: git
     url: https://github.com/robotiq/robotiq-ros.git
     version: main
+  # picknik_reset_fault_controller and picknik_twist_controller are
+  # dependencies of ros2_kortex. Remove when binaries are available.
   picknik_controllers:
     type: git
     url: https://github.com/PickNikRobotics/picknik_controllers.git

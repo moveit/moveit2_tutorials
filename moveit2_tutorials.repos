@@ -35,6 +35,9 @@ repositories:
     type: git
     url: https://github.com/PickNikRobotics/rviz_visual_tools.git
     version: ros2
+  # Once Docker image usecase is enhanced e.g. https://github.com/moveit/moveit2_tutorials/pull/1148,
+  # https://github.com/moveit/moveit2_tutorials/issues/1095, we may not need to recommend
+  # the readers to build moveit2.
   moveit2:
     type: git
     url: https://github.com/moveit/moveit2
