@@ -1,6 +1,7 @@
 ### Description
 
-Please explain the changes you made, including a reference to the related issue if applicable
+Please explain the changes you made, including a reference to the related issue if applicable.
+(Optional) If this PR is about a particular published tutorial, please add the URL to the tutorial page (e.g. `https://moveit.picknik.ai/main/doc/tutorials/getting_started/getting_started.html`).
 
 ### Checklist
 - [ ] **Required by CI**: Code is auto formatted using [clang-format](http://moveit.ros.org/documentation/contributing/code)
