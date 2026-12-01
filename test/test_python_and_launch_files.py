@@ -9,7 +9,6 @@ from ament_index_python.packages import (
 from launch import LaunchDescription
 import pytest
 
-
 CORE_LAUNCH_FILES = [
     "robot_model_and_robot_state_tutorial.launch.py",
     "planning_scene_tutorial.launch.py",

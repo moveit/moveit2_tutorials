@@ -35,9 +35,7 @@ def generate_test_description():
 
 class TestPlanningSceneTutorial(unittest.TestCase):
     def test_tutorial_completes(self, proc_info):
-        proc_info.assertWaitForShutdown(
-            process="planning_scene_tutorial", timeout=60.0
-        )
+        proc_info.assertWaitForShutdown(process="planning_scene_tutorial", timeout=60.0)
 
 
 @launch_testing.post_shutdown_test()
