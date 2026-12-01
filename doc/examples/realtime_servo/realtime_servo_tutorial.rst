@@ -118,6 +118,8 @@ The first step is to create a ``Servo`` instance.
 .. code-block:: c++
 
     // Import the Servo headers.
+    #include <algorithm>
+    #include <chrono>
     #include <moveit_servo/servo.hpp>
     #include <moveit_servo/utils/common.hpp>
     #include <trajectory_msgs/msg/joint_trajectory.hpp>
@@ -216,26 +218,127 @@ recent states:
     using namespace moveit_servo;
 
     std::deque<KinematicState> joint_cmd_rolling_window;
+    bool needs_state_resync = false;
+    // Maximum acceptable age of /joint_states feedback (adjust to your joint-state publish period).
+    const auto max_state_age = rclcpp::Duration::from_seconds(0.1);
+    const auto& group_joints = joint_model_group->getActiveJointModelNames();
+    auto is_group_state_fresh = [&]() {
+      std::vector<std::string> missing_joints;
+      planning_scene_monitor->getStateMonitor()->haveCompleteState(max_state_age, missing_joints);
+      return std::none_of(group_joints.begin(), group_joints.end(),
+                          [&missing_joints](const std::string& joint_name) {
+                            return std::find(missing_joints.begin(), missing_joints.end(), joint_name) !=
+                                   missing_joints.end();
+                          });
+    };
+    auto sync_state_and_window = [&](KinematicState& state, const rclcpp::Time& stamp) {
+      robot_state->setJointGroupPositions(joint_model_group, state.positions);
+      robot_state->setJointGroupVelocities(joint_model_group, state.velocities);
+      servo.resetSmoothing(state);
+      joint_cmd_rolling_window.clear();
+      updateSlidingWindow(state, joint_cmd_rolling_window,
+                          servo_params.max_expected_latency, stamp);
+    };
+    auto publish_hold_trajectory = [&](const KinematicState& state, const rclcpp::Time& stamp) {
+      trajectory_msgs::msg::JointTrajectory hold_msg;
+      hold_msg.header.stamp = stamp;
+      hold_msg.joint_names = state.joint_names;
+      trajectory_msgs::msg::JointTrajectoryPoint hold_point;
+      const auto num_joints = static_cast<size_t>(state.positions.size());
+      if (servo_params.publish_joint_positions)
+      {
+        hold_point.positions.assign(state.positions.data(),
+                                    state.positions.data() + state.positions.size());
+      }
+      if (servo_params.publish_joint_velocities)
+      {
+        hold_point.velocities.assign(num_joints, 0.0);
+      }
+      if (servo_params.publish_joint_accelerations)
+      {
+        hold_point.accelerations.assign(num_joints, 0.0);
+      }
+      hold_point.time_from_start = rclcpp::Duration::from_seconds(servo_params.publish_period);
+      hold_msg.points.push_back(hold_point);
+      trajectory_publisher->publish(hold_msg);
+    };
+
+    // Wait for fresh feedback for all active joints in move_group_name before starting.
+    while (rclcpp::ok() && !is_group_state_fresh())
+    {
+      rclcpp::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!rclcpp::ok())
+    {
+      return;
+    }
+    const rclcpp::Time init_time = node->now();
+    KinematicState current_state = servo.getCurrentRobotState(false);
+    sync_state_and_window(current_state, init_time);
 
     // In your control loop (using the command from one of the sections above):
-    KinematicState next_joint_state = servo.getNextJointState(robot_state, command);
-    StatusCode status = servo.getStatus();
-
-    if (status != StatusCode::INVALID)
+    if (!is_group_state_fresh())
     {
-      updateSlidingWindow(next_joint_state, joint_cmd_rolling_window,
-                          servo_params.max_expected_latency, node->now());
-      if (const auto msg = composeTrajectoryMessage(servo_params, joint_cmd_rolling_window))
+      if (!needs_state_resync)
       {
-        trajectory_publisher->publish(msg.value());
+        joint_cmd_rolling_window.clear();
+        needs_state_resync = true;
+        RCLCPP_ERROR(node->get_logger(),
+                     "Joint-state feedback is stale; "
+                     "stopping motion and cancel the active trajectory via your controller interface.");
       }
-      // Update the robot state for the next iteration.
-      if (!joint_cmd_rolling_window.empty())
+    }
+    else
+    {
+      if (needs_state_resync)
       {
-        robot_state->setJointGroupPositions(joint_model_group,
-                                            joint_cmd_rolling_window.back().positions);
-        robot_state->setJointGroupVelocities(joint_model_group,
-                                             joint_cmd_rolling_window.back().velocities);
+        const rclcpp::Time now = node->now();
+        KinematicState resync_state = servo.getCurrentRobotState(false);
+        sync_state_and_window(resync_state, now);
+        needs_state_resync = false;
+      }
+
+      KinematicState next_joint_state = servo.getNextJointState(robot_state, command);
+      StatusCode status = servo.getStatus();
+
+      if (status == StatusCode::HALT_FOR_COLLISION || status == StatusCode::INVALID)
+      {
+        // Do not add the zero-initialized next_joint_state to the rolling window.
+        joint_cmd_rolling_window.clear();
+        if (!is_group_state_fresh())
+        {
+          needs_state_resync = true;
+          RCLCPP_ERROR(node->get_logger(),
+                       "Joint-state feedback is stale during halt/rejected command; "
+                       "cancel the active trajectory via your controller interface.");
+        }
+        else
+        {
+          const rclcpp::Time now = node->now();
+          KinematicState reset_state = servo.getCurrentRobotState(false);
+
+          // Command the controller to hold at the current measured positions with zero velocity,
+          // overriding any previously published trajectory still executing, and reset state/smoother.
+          publish_hold_trajectory(reset_state, now);
+          sync_state_and_window(reset_state, now);
+        }
+      }
+      else
+      {
+        updateSlidingWindow(next_joint_state, joint_cmd_rolling_window,
+                            servo_params.max_expected_latency, node->now());
+        if (const auto msg = composeTrajectoryMessage(servo_params, joint_cmd_rolling_window))
+        {
+          trajectory_publisher->publish(msg.value());
+        }
+        // Update the robot state for the next iteration.
+        if (!joint_cmd_rolling_window.empty())
+        {
+          robot_state->setJointGroupPositions(joint_model_group,
+                                              joint_cmd_rolling_window.back().positions);
+          robot_state->setJointGroupVelocities(joint_model_group,
+                                               joint_cmd_rolling_window.back().velocities);
+        }
       }
     }
 
