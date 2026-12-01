@@ -27,6 +27,7 @@ body:
         - Humble
         - Iron
         - Jazzy
+        - Lyrical
         - Rolling
     validations:
       required: true
@@ -35,7 +36,7 @@ body:
     id: os
     attributes:
       label: OS and version
-      placeholder: e.g. Ubuntu 22.04 / Ubuntu 24.04
+      placeholder: e.g. Ubuntu 22.04 / Ubuntu 24.04 / Ubuntu 26.04
     validations:
       required: true
 
