@@ -159,6 +159,8 @@ jobs:
                 query($prNodeId: ID!) {
                   node(id: $prNodeId) {
                     ... on PullRequest {
+                      state
+                      isDraft
                       closingIssuesReferences(first: 20) {
                         nodes {
                           id
@@ -171,7 +173,14 @@ jobs:
               `;
               try {
                 const linkedRes = await github.graphql(linkedIssuesQuery, { prNodeId });
-                const linkedIssues = linkedRes.node?.closingIssuesReferences?.nodes || [];
+                const prNode = linkedRes.node;
+                if (!prNode || prNode.state !== 'OPEN' || prNode.isDraft !== false) {
+                  core.info(
+                    `PR #${prNumber} is not open and ready for review (state: ${prNode?.state}, isDraft: ${prNode?.isDraft}); skipping linked issue updates`
+                  );
+                  return;
+                }
+                const linkedIssues = prNode.closingIssuesReferences?.nodes || [];
                 for (const linkedIssue of linkedIssues) {
                   core.info(`Moving linked issue #${linkedIssue.number} to 'In review'`);
                   await addItemAndSetStatus(linkedIssue.id, 'In review');
