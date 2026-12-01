@@ -28,8 +28,10 @@ body:
         - Humble
         - Iron
         - Jazzy
+        - Kilted
         - Lyrical
         - Rolling
+        - Other
     validations:
       required: true
 
