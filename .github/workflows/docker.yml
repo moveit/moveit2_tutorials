@@ -8,6 +8,16 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.docker/**'
+      - '.github/upstream.repos'
+      - '.github/workflows/docker.yml'
+      - '.github/workflows/docker-images.yml'
+      - 'doc/tutorials/planning_around_objects/**'
+      - 'doc/tutorials/pick_and_place_with_moveit_task_constructor/**'
 
 jobs:
   call-docker-images:
