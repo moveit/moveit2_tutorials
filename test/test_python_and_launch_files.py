@@ -22,6 +22,7 @@ CORE_LAUNCH_FILES = [
     "mtc_demo_minimal.launch.py",
     "mtc_demo.launch.py",
     "pick_place_demo.launch.py",
+    "pose_tracking_tutorial.launch.py",
 ]
 
 
