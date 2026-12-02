@@ -23,7 +23,7 @@ after the tutorial has been successfully updated.
 Below are some links to help with the ports.
 
 * [colcon](https://colcon.readthedocs.io/en/released/user/how-to.html)
-* [ament](https://docs.ros.org/en/rolling/How-To-Guides/Ament-CMake-Documentation.html)
+* [ament](https://docs.ros.org/en/rolling/Developer-Tools/Build/Ament-CMake-Documentation.html)
 * [rclcpp](https://docs.ros2.org/latest/api/rclcpp/index.html)
 
 
