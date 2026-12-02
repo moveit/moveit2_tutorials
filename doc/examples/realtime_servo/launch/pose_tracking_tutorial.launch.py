@@ -2,6 +2,7 @@ import os
 import launch
 import launch_ros
 from ament_index_python.packages import get_package_share_directory
+from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition, UnlessCondition
 from launch.substitutions import LaunchConfiguration
 from launch_param_builder import ParameterBuilder
@@ -34,6 +35,11 @@ def generate_launch_description():
     planning_group_name = {"planning_group_name": "panda_arm"}
 
     # RViz
+    launch_rviz_arg = DeclareLaunchArgument(
+        "launch_rviz",
+        default_value="true",
+        description="Launch RViz",
+    )
     rviz_config_file = (
         get_package_share_directory("moveit2_tutorials")
         + "/config/demo_rviz_config.rviz"
@@ -47,6 +53,7 @@ def generate_launch_description():
             moveit_config.robot_description,
             moveit_config.robot_description_semantic,
         ],
+        condition=IfCondition(LaunchConfiguration("launch_rviz")),
     )
 
     # ros2_control using FakeSystem as hardware
@@ -150,6 +157,7 @@ def generate_launch_description():
 
     return launch.LaunchDescription(
         [
+            launch_rviz_arg,
             rviz_node,
             ros2_control_node,
             joint_state_broadcaster_spawner,

@@ -228,13 +228,30 @@ int main(int argc, char* argv[])
   ee_pose.rotate(Eigen::AngleAxisd(M_PI, Eigen::Vector3d::UnitX()));
   ee_pose.translate(Eigen::Vector3d(0.3, 0.0, 0.4));
 
+  auto shutdown_executor = [&]() {
+    executor->cancel();
+    if (executor_thread.joinable())
+    {
+      executor_thread.join();
+    }
+    rclcpp::shutdown();
+  };
+
   // Create the ROS message.
   auto request = std::make_shared<moveit_msgs::srv::ServoCommandType::Request>();
   request->command_type = moveit_msgs::srv::ServoCommandType::Request::POSE;
+  if (!switch_input_client->wait_for_service(std::chrono::seconds(5)))
+  {
+    RCLCPP_ERROR_STREAM(node->get_logger(), "MoveIt servo switch_command_type service not available.");
+    shutdown_executor();
+    return 1;
+  }
   auto response_future = switch_input_client->async_send_request(request);
   if (response_future.wait_for(std::chrono::duration<double>(3.0)) == std::future_status::timeout)
   {
     RCLCPP_ERROR_STREAM(node->get_logger(), "Timed out waiting for MoveIt servo command switching request.");
+    shutdown_executor();
+    return 1;
   }
   const auto response = response_future.get();
   if (response.get()->success)
@@ -281,10 +298,6 @@ int main(int argc, char* argv[])
     door_angle += step;
   }
 
-  executor->cancel();
-  if (executor_thread.joinable())
-  {
-    executor_thread.join();
-  }
-  rclcpp::shutdown();
+  shutdown_executor();
+  return 0;
 }
