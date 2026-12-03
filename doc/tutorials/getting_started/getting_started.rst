@@ -96,7 +96,7 @@ This build command will likely take a long time (20+ minutes) depending on your 
   If you are low on computer memory, or if the build is generally having trouble completing on your computer,
   you can try appending ``--executor sequential`` to the ``colcon`` command above to build only one package at a time, or ``--parallel-workers <X>`` to limit the number of simultaneous builds. For even more limited machines, you can try running ``MAKEFLAGS="-j4 -l1" colcon build --executor sequential``.
 
-If everything goes well, you should see the message "Summary: X packages finished" where X might be 50. If you have problems, try re-checking your `ROS Installation <https://docs.ros.org/en/rolling/Get-Started/Installation.html>`_.
+If everything goes well, you should see the message "Summary: X packages finished" where X might be 50. If you have problems, try re-checking your :ref:`ROS Installation <doc/tutorials/getting_started/getting_started:Install ROS 2 and colcon>`.
 
 Setup Your Colcon Workspace
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
