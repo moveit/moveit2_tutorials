@@ -11,12 +11,13 @@ Install ROS 2 and colcon
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 MoveIt 2 currently supports multiple versions of ROS.
 Install whichever version you prefer.
-We primarily support ROS installed on Ubuntu 22.04 or 24.04 but other methods and platforms may work with small changes to the instructions listed below.
-If you are just getting started, we recommend you use the latest stable version of ROS (Jazzy) on Ubuntu 24.04 for the most seamless experience.
+We primarily support ROS installed on Ubuntu 24.04 or 26.04 (with legacy Ubuntu 22.04 support), though other methods and platforms may work with small changes to the instructions listed below.
+If you are just getting started, we recommend you use ROS 2 Jazzy on Ubuntu 24.04 for the most seamless experience.
 
-* `Rolling Ridley <https://docs.ros.org/en/rolling/Installation.html>`_ - Rolling Development Release
-* `Jazzy Jalisco <https://docs.ros.org/en/jazzy/Installation.html>`_ - Latest LTS Release - May 2024
-* `Humble Hawksbill <https://docs.ros.org/en/humble/Installation.html>`_ - Supported LTS Release - May 2022
+* `Rolling Ridley <https://docs.ros.org/en/rolling/Get-Started/Installation.html>`_ - Rolling Development Release (supported, but known to break often due to upstream changes, and fixes on the MoveIt 2 side are not guaranteed in a timely fashion)
+* `Lyrical Luth <https://docs.ros.org/en/lyrical/Get-Started/Installation.html>`_ - Latest LTS Release - May 2026
+* `Jazzy Jalisco <https://docs.ros.org/en/jazzy/Installation.html>`_ - Supported LTS Release - May 2024
+* `Humble Hawksbill <https://docs.ros.org/en/humble/Installation.html>`_ - LTS Release - May 2022 (the ``humble`` tutorial branch is currently less maintained; see `moveit2_tutorials#1117 <https://github.com/moveit/moveit2_tutorials/issues/1117>`_)
 
 It is easy to miss steps when going through the ROS 2 installation tutorial.
 If you run into errors in the next few steps, a good place to start is to go back and make sure you have installed ROS 2 correctly.
@@ -59,7 +60,7 @@ For tutorials you will need to have a :ros_documentation:`colcon <Tutorials/Colc
 
 Download Source Code of MoveIt and the Tutorials
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Move into your Colcon workspace and pull the MoveIt tutorials source, where ``<branch>`` can be e.g. ``humble`` for ROS Humble, or ``main`` for the latest version of the tutorials : ::
+Move into your Colcon workspace and pull the MoveIt tutorials source, where ``<branch>`` can be ``main`` (for Jazzy, Lyrical, and Rolling) or ``humble`` (for ROS Humble; less maintained): ::
 
   cd ~/ws_moveit/src
   git clone -b <branch> https://github.com/moveit/moveit2_tutorials
@@ -95,7 +96,7 @@ This build command will likely take a long time (20+ minutes) depending on your 
   If you are low on computer memory, or if the build is generally having trouble completing on your computer,
   you can try appending ``--executor sequential`` to the ``colcon`` command above to build only one package at a time, or ``--parallel-workers <X>`` to limit the number of simultaneous builds. For even more limited machines, you can try running ``MAKEFLAGS="-j4 -l1" colcon build --executor sequential``.
 
-If everything goes well, you should see the message "Summary: X packages finished" where X might be 50. If you have problems, try re-checking your `ROS Installation <https://docs.ros.org/en/rolling/Installation.html>`_.
+If everything goes well, you should see the message "Summary: X packages finished" where X might be 50. If you have problems, try re-checking your `ROS Installation <https://docs.ros.org/en/rolling/Get-Started/Installation.html>`_.
 
 Setup Your Colcon Workspace
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
