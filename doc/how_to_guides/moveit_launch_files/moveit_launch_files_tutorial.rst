@@ -47,7 +47,7 @@ A handy way to refer to a MoveIt configuration package is to use the ``MoveItCon
 Launching Move Group
 --------------------
 
-Once all the MoveIt configuration parameters have been loaded, you can launch the :ref:`Move Group Interface` using the entire set of loaded MoveIt parameters.
+Once all the MoveIt configuration parameters have been loaded, you can define the :ref:`Move Group Interface` node using the entire set of loaded MoveIt parameters.
 
 .. code-block:: python
 
@@ -185,6 +185,7 @@ In our example, we have:
         executable="spawner",
         arguments=["robotiq_gripper_controller", "-c", "/controller_manager"],
     )
+
 
 Launching all the nodes
 -----------------------
