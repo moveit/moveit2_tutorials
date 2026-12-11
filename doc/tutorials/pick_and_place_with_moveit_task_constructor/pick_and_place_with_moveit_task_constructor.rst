@@ -55,19 +55,21 @@ More detailed information on MTC can be found in the :doc:`MoveIt Task Construct
 -----------------
 If you haven't already done so, make sure you've completed the steps in :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`.
 
-Move into your colcon workspace and pull the MoveIt Task Constructor source, where ``<branch>`` can be e.g. ``humble`` for ROS Humble, or ``ros2`` for the latest version compatible with MoveIt 2 ``main``: ::
+Installing MoveIt Task Constructor via prebuilt binary packages is recommended (see `moveit_task_constructor#763 <https://github.com/moveit/moveit_task_constructor/issues/763>`__): ::
 
-    cd ~/ws_moveit/src
-    git clone -b <branch> https://github.com/moveit/moveit_task_constructor.git
+    sudo apt update
+    sudo apt install ros-$ROS_DISTRO-moveit-task-constructor-core ros-$ROS_DISTRO-moveit-task-constructor-demo ros-$ROS_DISTRO-moveit-task-constructor-visualization
 
-Install missing packages with rosdep: ::
+.. note::
+   If you prefer to build MoveIt Task Constructor from source instead (note that the ``ros2`` branch does not build on Ubuntu 24.04 / Jazzy or earlier; see `moveit_task_constructor#763 <https://github.com/moveit/moveit_task_constructor/issues/763>`__), you can clone it into your colcon workspace (where ``<branch>`` is e.g. ``humble`` for ROS Humble or ``ros2`` for newer ROS 2 distributions):
 
-    rosdep install --from-paths . --ignore-src --rosdistro $ROS_DISTRO
+   .. code-block:: bash
 
-Build the workspace: ::
-
-    cd ~/ws_moveit
-    colcon build --mixin release
+      cd ~/ws_moveit/src
+      git clone -b <branch> https://github.com/moveit/moveit_task_constructor.git
+      rosdep install --from-paths . --ignore-src --rosdistro $ROS_DISTRO
+      cd ~/ws_moveit
+      colcon build --mixin release
 
 3 Trying It Out
 ------------------
