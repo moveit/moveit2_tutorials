@@ -16,6 +16,13 @@ Requirements
 - ROS 2 Galactic
 - Docker
 - A colcon workspace with a copy of `the moveit2_tutorials repo <https://github.com/moveit/moveit2_tutorials>`_ (if you don't already have one, :doc:`/doc/tutorials/getting_started/getting_started` will walk you through the process of creating one).
+- Sphinx and its required extensions, installed from ``requirements.txt`` in the root directory of the ``moveit2_tutorials`` repository (a virtual environment is recommended, and required on Ubuntu 24.04+ / Python 3.11+):
+
+  .. code-block:: bash
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python3 -m pip install --upgrade --requirement requirements.txt
 
 Steps
 -----
@@ -40,20 +47,7 @@ Steps
 
 2. Test for broken links
 
-  To test for broken links, run the ``htmlproofer`` script. Note that running this script may require you to install some Python dependencies. If using ``pip`` to install these dependencies, you may want to create a virtual environment.
-
-  .. code-block:: bash
-
-    python3 -m venv .venv
-    source .venv/bin/activate
-
-  You can then install requirements using ``pip``:
-
-  .. code-block:: bash
-
-    pip3 install --upgrade --requirement requirements.txt
-
-  You can run the ``htmlproofer`` script with this command:
+  To test for broken links, ensure the Python virtual environment from the Requirements section is active (``htmlproofer.sh`` installs ``requirements.txt`` via ``pip``), then run:
 
   .. code-block:: bash
 
