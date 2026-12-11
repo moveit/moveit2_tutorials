@@ -71,4 +71,13 @@ add_subdirectory(doc/how_to_guides/pick_ik)
 
 ament_export_include_directories(include)
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(
+    test_python_and_launch_files
+    test/test_python_and_launch_files.py
+    TIMEOUT 60
+  )
+endif()
+
 ament_package()
