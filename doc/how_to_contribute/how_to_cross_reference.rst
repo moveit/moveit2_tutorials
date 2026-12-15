@@ -20,7 +20,7 @@ Sphinx provides the ``:doc:`` and ``:ref:`` roles for `cross-referencing content
 
 For linking to other documents, you can use the ``:doc:`` role like this: :doc:`/doc/tutorials/getting_started/getting_started` (``:doc:`/doc/tutorials/getting_started/getting_started```). The ``:ref:`` role accepts ids that link to explicit targets on a page.
 For convenience, we have enabled the Sphinx extension `autosectionlabel <https://www.sphinx-doc.org/en/master/usage/extensions/autosectionlabel.html>`_ which creates unique and human-readable reference targets for all sections.
-Sections in all documents can be linked by providing the document path and the section title :ref:`like this <doc/tutorials/getting_started/getting_started:Install ROS 2 and Colcon>` (``:ref:`like this <doc/tutorials/getting_started/getting_started:Install ROS 2 and Colcon>```).
+Sections in all documents can be linked by providing the document path and the section title :ref:`like this <doc/tutorials/getting_started/build_from_source:Install ROS 2 and Colcon>` (``:ref:`like this <doc/tutorials/getting_started/build_from_source:Install ROS 2 and Colcon>```).
 Note that the ``:doc:`` role requires absolute paths to start with a ``/`` while the *autosectionlabel* extension builds ``:ref`` path labels without it.
 
 Referencing the API Documentation
