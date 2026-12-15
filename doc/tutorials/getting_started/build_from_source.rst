@@ -9,6 +9,8 @@ Install ROS 2 and colcon
 
 .. include:: _supported_distros.rst
 
+Choose one of the ROS 2 distributions above and follow its linked installation guide before continuing.
+
 It is easy to miss steps when going through the ROS 2 installation tutorial.
 If you run into errors in the next few steps, a good place to start is to go back and make sure you have installed ROS 2 correctly.
 One that users commonly forget is to source the ROS 2 install itself.
@@ -63,6 +65,12 @@ Next we will download the source code for the rest of MoveIt: ::
 
 The import command may ask for your GitHub credentials.
 You can just press Enter until it moves on (ignore the "Authentication failed" error).
+
+.. note::
+
+   If you are running inside a ``moveit/moveit2:<distro>-source`` container, ``/root/ws_moveit/src`` already contains ``moveit2``, ``moveit_msgs``, and ``moveit_resources``.
+   Running ``vcs import`` without ``--skip-existing`` will report a non-empty directory error for those repositories (separate from any GitHub authentication prompt above).
+   Pass ``--skip-existing`` to keep the pre-populated MoveIt sources intact, or build an overlay workspace using ``moveit2_tutorials/.github/upstream.repos`` as shown in the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>`.
 
 Build your Colcon Workspace
 ---------------------------
