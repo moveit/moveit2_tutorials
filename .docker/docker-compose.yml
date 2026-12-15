@@ -13,7 +13,7 @@ services:
     command: /bin/bash
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
-      - $XAUTHORITY:/root/.Xauthority
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority
     environment:
       QT_X11_NO_MITSHM: 1
       DISPLAY: $DISPLAY
@@ -32,7 +32,7 @@ services:
               capabilities: [gpu]
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
-      - $XAUTHORITY:/root/.Xauthority
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority
     environment:
       QT_X11_NO_MITSHM: 1
       DISPLAY: $DISPLAY
