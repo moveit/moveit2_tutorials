@@ -23,7 +23,7 @@ Use a Prebuilt Docker Container
      DOCKER_IMAGE={REPOS_FILE_BRANCH}-{DISTRO}-tutorial-source docker compose run --rm --name moveit2_container gpu
 
    For ROS 2 Jazzy (LTS), you can use ``DOCKER_IMAGE=main-jazzy-tutorial-source``.
-   See the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>` for more image tags (including ``-release`` and ``-source`` images) and usage details.
+   Note that ``--rm`` deletes the container (and any changes saved inside it, such as RViz configurations in the next tutorial) when you exit; omit ``--rm`` if you want to keep and restart the container later (see the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>` for restart commands, additional image tags including ``-release`` and ``-source``, and usage details).
 
 .. note::
 

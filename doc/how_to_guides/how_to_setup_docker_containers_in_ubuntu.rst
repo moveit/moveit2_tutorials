@@ -42,8 +42,8 @@ If you do not complete these additional steps you will need to preface all ``doc
    Similarly, you can replace the ``gpu`` service name with ``cpu`` if you do not wish to run using NVIDIA GPU drivers, and you can change the name of the container by replacing ``moveit2_container``.
    The ``--rm`` argument removes the container when you stop (or exit) it; omit ``--rm`` if you want to keep your modified container on disk and restart it later using ``docker start -ai moveit2_container``.
 
-4. You should now be inside of your Docker container, in the workspace directory. If you used a ``-tutorial-source`` image, the completed :doc:`Planning Around Objects </doc/tutorials/planning_around_objects/planning_around_objects>` and :doc:`Pick and Place with MoveIt Task Constructor </doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor>` tutorials are already built and ready to run.
-Go ahead and try one of the launch commands like ``ros2 launch moveit2_tutorials demo.launch.py``.
+4. You should now be inside of your Docker container, in the workspace directory. If you used a ``-tutorial-source`` image, the completed :doc:`Planning Around Objects </doc/tutorials/planning_around_objects/planning_around_objects>` and :doc:`Pick and Place with MoveIt Task Constructor </doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor>` tutorials are already built and ready to run — go ahead and try one of the launch commands like ``ros2 launch moveit2_tutorials demo.launch.py``.
+The ``-source`` and ``-release`` images do not include the prebuilt tutorials, so add and build ``moveit2_tutorials`` in your workspace (see :ref:`create_colcon_workspace`) before running tutorial launch commands.
 
   If you wish to enter the container through another terminal, use:
 
