@@ -25,6 +25,9 @@ Use a Prebuilt Docker Container
    For ROS 2 Jazzy (LTS), you can use ``DOCKER_IMAGE=main-jazzy-tutorial-source``.
    Note that ``--rm`` deletes the container (and any changes saved inside it, such as RViz configurations in the next tutorial) when you exit; omit ``--rm`` if you want to keep and restart the container later (see the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>` for restart commands, additional image tags including ``-release`` and ``-source``, and usage details).
 
+   The ``-tutorial-source`` command above is best for running the tutorials out of the box.
+   If you want to write your own packages or test a local branch of ``moveit2_tutorials`` on top of a prebuilt MoveIt 2 image, follow :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>`.
+
 .. note::
 
    If you need to install ROS 2 and build MoveIt 2 from source directly on your host machine instead of using Docker, see :doc:`Build MoveIt 2 from Source on Your Host Machine </doc/tutorials/getting_started/build_from_source>`.

@@ -19,9 +19,14 @@ Steps
 1 Create a package
 ^^^^^^^^^^^^^^^^^^
 
+.. note::
+
+   If you are using a prebuilt Docker container from :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`, create ``hello_moveit`` in a separate host bind-mounted overlay workspace (such as ``~/ws_tutorials/src``) rather than inside the prebuilt ``/root/ws_moveit`` underlay — see :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>`.
+   That lets you edit ``hello_moveit.cpp`` with your host editor, keeps your code on the host across container restarts, and avoids rebuilding MoveIt 2 (in Step 2.1, run ``colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug`` from ``~/ws_tutorials`` instead of ``colcon build --mixin debug``).
+
 Open a terminal and `source your ROS 2 installation <https://docs.ros.org/en/{DISTRO}/Tutorials/Configuring-ROS2-Environment.html>`_ so that ``ros2`` commands will work.
 
-Navigate to your ``ws_moveit`` directory you created in the :doc:`Getting Started Tutorial </doc/tutorials/getting_started/getting_started>`.
+Navigate to your ``ws_moveit`` directory you created in the :doc:`Getting Started Tutorial </doc/tutorials/getting_started/getting_started>` (or ``~/ws_tutorials`` if using a Docker overlay workspace).
 
 Change directory into the ``src`` directory, as that is where we put our source code.
 

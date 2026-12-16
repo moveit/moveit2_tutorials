@@ -10,7 +10,7 @@ This tutorial will teach you how to create motion plans in MoveIt using RViz and
 Getting Started
 ---------------
 If you haven't already done so, make sure you've completed the steps in :doc:`Getting Started </doc/tutorials/getting_started/getting_started>` or our :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>`.
-If you used a ``-source`` or ``-release`` image from the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>`, build the tutorials overlay workspace as shown in Step 4 of that guide first. If you used a ``-tutorial-source`` image, the tutorials are already built, so continue to Step 1.
+If you used a ``-source`` or ``-release`` image from the Docker Guide, build the tutorials overlay workspace as shown in :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>` first. If you used a ``-tutorial-source`` image, the tutorials are already built, so continue to Step 1.
 
 Step 1: Launch the Demo and Configure the Plugin
 ------------------------------------------------

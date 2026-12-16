@@ -70,7 +70,7 @@ You can just press Enter until it moves on (ignore the "Authentication failed" e
 
    If you are running inside a ``moveit/moveit2:<distro>-source`` container, ``/root/ws_moveit/src`` already contains ``moveit2``, ``moveit_msgs``, and ``moveit_resources``.
    Running ``vcs import`` without ``--skip-existing`` will report a non-empty directory error for those repositories (separate from any GitHub authentication prompt above).
-   Pass ``--skip-existing`` to keep the pre-populated MoveIt sources intact, or build an overlay workspace using ``moveit2_tutorials/.github/upstream.repos`` as shown in the :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>`.
+   Pass ``--skip-existing`` to keep the pre-populated MoveIt sources intact, or build an overlay workspace using ``moveit2_tutorials/.github/upstream.repos`` as shown in :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>`.
 
 Build your Colcon Workspace
 ---------------------------

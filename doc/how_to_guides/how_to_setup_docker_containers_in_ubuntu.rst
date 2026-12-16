@@ -7,6 +7,7 @@ Learning Objectives
 -------------------
 
 - How to use ``docker compose`` with prebuilt ``moveit/moveit2`` Docker images to run MoveIt 2 and the tutorials
+- How to bind-mount and build your own ROS 2 packages (or a custom branch of ``moveit2_tutorials``) in an overlay workspace on top of a prebuilt image
 
 Requirements
 ------------
@@ -43,30 +44,64 @@ If you do not complete these additional steps you will need to preface all ``doc
    The ``--rm`` argument removes the container when you stop (or exit) it; omit ``--rm`` if you want to keep your modified container on disk and restart it later using ``docker start -ai moveit2_container``.
 
 4. You should now be inside of your Docker container, in the workspace directory. If you used a ``-tutorial-source`` image, the completed :doc:`Planning Around Objects </doc/tutorials/planning_around_objects/planning_around_objects>` and :doc:`Pick and Place with MoveIt Task Constructor </doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor>` tutorials are already built and ready to run — go ahead and try one of the launch commands like ``ros2 launch moveit2_tutorials demo.launch.py``.
-
-   The ``-source`` and ``-release`` images do not include the prebuilt tutorials. If you only want to run the tutorials, switch to a ``-tutorial-source`` image. Otherwise, to build ``moveit2_tutorials`` as an overlay workspace while keeping the container's MoveIt installation intact (the ``-release`` Debian binaries in ``/opt/ros/$ROS_DISTRO`` or the ``-source`` underlay in ``/root/ws_moveit/install``):
-
-   .. code-block:: bash
-
-       apt-get update && apt-get install -y ros-dev-tools
-       mkdir -p ~/ws_tutorials/src && cd ~/ws_tutorials/src
-       git clone -b {REPOS_FILE_BRANCH} https://github.com/moveit/moveit2_tutorials
-       vcs import --skip-existing . < moveit2_tutorials/.github/upstream.repos
-       cd ~/ws_tutorials
-       rosdep init 2>/dev/null || true
-       rosdep update && rosdep install -r --from-paths src --ignore-src --rosdistro "$ROS_DISTRO" -y
-       colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
-       source install/setup.bash
-
-   .. note::
-
-      Do not follow :ref:`create_colcon_workspace` inside a ``-release`` container unless you want to replace the Debian binaries — the host build guide removes ``ros-$ROS_DISTRO-moveit*`` and rebuilds MoveIt 2 from source.
+   If you used a ``-source`` or ``-release`` image, see :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>` below to build your own packages or ``moveit2_tutorials`` on top of the prebuilt MoveIt underlay.
 
    If you wish to enter the container through another terminal, use:
 
    .. code-block:: bash
 
        docker exec -it moveit2_container /bin/bash
+
+Use Your Own Code (Overlay Workspace)
+-------------------------------------
+
+The ``-tutorial-source`` images are designed for **running the tutorials out of the box**.
+When you want to **write your own ROS 2 packages** (such as ``hello_moveit`` in :doc:`Your First C++ MoveIt Project </doc/tutorials/your_first_project/your_first_project>`) or **test a local branch or pull request of ``moveit2_tutorials``**, use a ``-source`` or ``-release`` image together with a **host bind-mounted overlay workspace** (``~/ws_tutorials``).
+This keeps the container's prebuilt MoveIt underlay intact (``/root/ws_moveit/install`` in ``-source`` images or ``/opt/ros/$ROS_DISTRO`` in ``-release`` images), lets you edit files with your host editor, and preserves your source code on the host even when running with ``--rm``.
+
+1. Start a container with your host source directory bind-mounted into ``/root/ws_tutorials/src`` (replace ``gpu`` with ``cpu`` if you do not have an NVIDIA GPU, or use ``{DISTRO}-release`` for Debian MoveIt binaries):
+
+   - **Custom host workspace or packages:**
+
+     .. code-block:: bash
+
+         mkdir -p ~/ws_tutorials/src
+         DOCKER_IMAGE={DISTRO}-source docker compose run --rm \
+           -v "$HOME/ws_tutorials/src:/root/ws_tutorials/src" \
+           --name moveit2_container gpu
+
+   - **Local checkout / fork / PR of ``moveit2_tutorials``** (run from the directory containing ``docker-compose.yml``, replacing ``/path/to/moveit2_tutorials`` with your local checkout path — or ``$PWD`` if ``docker-compose.yml`` is in the same directory):
+
+     .. code-block:: bash
+
+         DOCKER_IMAGE={DISTRO}-source docker compose run --rm \
+           -v "/path/to/moveit2_tutorials:/root/ws_tutorials/src/moveit2_tutorials" \
+           --name moveit2_container gpu
+
+     *(If you prefer to clone inside the container instead of bind-mounting, omit ``-v ...`` and run ``mkdir -p ~/ws_tutorials/src && git clone -b {REPOS_FILE_BRANCH} https://github.com/moveit/moveit2_tutorials ~/ws_tutorials/src/moveit2_tutorials`` inside the container.)*
+
+2. Inside the container, build only the overlay workspace:
+
+   .. code-block:: bash
+
+       # Required in -release images (already installed in -source images)
+       apt-get update && apt-get install -y ros-dev-tools
+       cd ~/ws_tutorials
+       # Only if building moveit2_tutorials: import its non-MoveIt tutorial dependencies
+       if [ -f src/moveit2_tutorials/.github/upstream.repos ]; then
+         vcs import --skip-existing src < src/moveit2_tutorials/.github/upstream.repos
+       fi
+       rosdep init 2>/dev/null || true
+       rosdep update && rosdep install -r --from-paths src --ignore-src --rosdistro "$ROS_DISTRO" -y
+       colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
+       source install/setup.bash
+
+   - If you are specifically testing changes to ``moveit2_tutorials.repos`` (rather than ``.github/upstream.repos``), import ``src/moveit2_tutorials/moveit2_tutorials.repos`` instead; note that ``moveit2_tutorials.repos`` also includes ``moveit2``, ``moveit_msgs``, and ``moveit_resources``, which will build MoveIt 2 from source in the overlay unless skipped.
+   - Because the container runs as ``root``, prefer creating and editing source files on your host (or run ``sudo chown -R "$(id -u):$(id -g)" ~/ws_tutorials/src`` on the host if you created files inside the container).
+
+.. note::
+
+   Do not follow :ref:`create_colcon_workspace` inside a ``-release`` container unless you want to replace the Debian binaries — the host build guide removes ``ros-$ROS_DISTRO-moveit*`` and rebuilds MoveIt 2 from source.
 
 Difference Between Release and Source Images
 --------------------------------------------
