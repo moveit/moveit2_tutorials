@@ -15,10 +15,11 @@ Use a Prebuilt Docker Container
 -------------------------------
 
 1. Follow the prerequisites in our :doc:`Docker Guide </doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu>` to install Docker and ``docker compose``.
-2. Download the compose configuration and launch a prebuilt tutorial container (replace ``gpu`` with ``cpu`` if you do not have an NVIDIA GPU):
+2. Create a working directory, download the compose configuration, and launch a prebuilt tutorial container (replace ``gpu`` with ``cpu`` if you do not have an NVIDIA GPU):
 
    .. code-block:: bash
 
+     mkdir -p ~/moveit2_docker && cd ~/moveit2_docker
      wget https://raw.githubusercontent.com/moveit/moveit2_tutorials/{REPOS_FILE_BRANCH}/.docker/docker-compose.yml
      DOCKER_IMAGE={REPOS_FILE_BRANCH}-{DISTRO}-tutorial-source docker compose run --rm --name moveit2_container gpu
 

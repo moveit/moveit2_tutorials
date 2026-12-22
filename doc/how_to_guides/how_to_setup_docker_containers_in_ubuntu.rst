@@ -22,10 +22,11 @@ Steps
 1. Install Docker and ``docker compose`` (links are available in the Requirements section) and be sure to follow the `Linux Post Install instructions <https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user>`_.
 If you do not complete these additional steps you will need to preface all ``docker`` commands with ``sudo``.
 
-2. Open a terminal session and download ``docker-compose.yml``:
+2. Open a terminal session, create a working directory, and download ``docker-compose.yml``:
 
   .. code-block:: bash
 
+    mkdir -p ~/moveit2_docker && cd ~/moveit2_docker
     wget https://raw.githubusercontent.com/moveit/moveit2_tutorials/{REPOS_FILE_BRANCH}/.docker/docker-compose.yml
 
 3. Launch a container using one of the prebuilt ``moveit/moveit2`` images from `Docker Hub <https://hub.docker.com/r/moveit/moveit2/tags>`__ (you may need to hyphenate ``docker-compose`` if using compose V1):
@@ -52,6 +53,8 @@ If you do not complete these additional steps you will need to preface all ``doc
 
        docker exec -it moveit2_container /bin/bash
 
+   *(Note: ``docker exec`` bypasses the container entrypoint, so source the workspace in the new shell: ``source /root/ws_moveit/install/setup.bash`` for ``-source`` / ``-tutorial-source`` images, ``source ~/ws_tutorials/install/setup.bash`` if using an overlay workspace, or ``source /opt/ros/$ROS_DISTRO/setup.bash`` for ``-release`` images.)*
+
 Use Your Own Code (Overlay Workspace)
 -------------------------------------
 
@@ -70,7 +73,7 @@ This keeps the container's prebuilt MoveIt underlay intact (``/root/ws_moveit/in
            -v "$HOME/ws_tutorials/src:/root/ws_tutorials/src" \
            --name moveit2_container gpu
 
-   - **Local checkout / fork / PR of ``moveit2_tutorials``** (run from the directory containing ``docker-compose.yml``, replacing ``/path/to/moveit2_tutorials`` with your local checkout path — or ``$PWD`` if ``docker-compose.yml`` is in the same directory):
+   - **Local checkout / fork / PR of ``moveit2_tutorials``** (run from the directory containing ``docker-compose.yml``, replacing ``/path/to/moveit2_tutorials`` with your local checkout path — or ``$PWD`` if ``docker-compose.yml`` is in the same directory; no host ``mkdir -p ~/ws_tutorials/src`` is needed because Docker creates ``/root/ws_tutorials/src`` in the container):
 
      .. code-block:: bash
 
@@ -84,7 +87,8 @@ This keeps the container's prebuilt MoveIt underlay intact (``/root/ws_moveit/in
 
    .. code-block:: bash
 
-       # Required in -release images (already installed in -source images)
+       # Refresh apt package lists (cleared in all prebuilt images) before rosdep install;
+       # ros-dev-tools ensures colcon/vcs/rosdep are available
        apt-get update && apt-get install -y ros-dev-tools
        cd ~/ws_tutorials
        # Only if building moveit2_tutorials: import its non-MoveIt tutorial dependencies
@@ -96,7 +100,15 @@ This keeps the container's prebuilt MoveIt underlay intact (``/root/ws_moveit/in
        colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
        source install/setup.bash
 
-   - If you are specifically testing changes to ``moveit2_tutorials.repos`` (rather than ``.github/upstream.repos``), import ``src/moveit2_tutorials/moveit2_tutorials.repos`` instead; note that ``moveit2_tutorials.repos`` also includes ``moveit2``, ``moveit_msgs``, and ``moveit_resources``, which will build MoveIt 2 from source in the overlay unless skipped.
+   - If you are specifically testing changes to ``moveit2_tutorials.repos`` (rather than ``.github/upstream.repos``), replace the ``vcs import`` step above with the following so ``vcs`` skips the MoveIt repositories already provided by the prebuilt underlay (without cloning or rebuilding MoveIt 2):
+
+     .. code-block:: bash
+
+         mkdir -p src/moveit2 src/moveit_msgs src/moveit_resources
+         vcs import --skip-existing src < src/moveit2_tutorials/moveit2_tutorials.repos
+         rmdir src/moveit2 src/moveit_msgs src/moveit_resources
+
+     *(Alternatively, in a ``-source`` image you can mount ``moveit2_tutorials`` into ``/root/ws_moveit/src/moveit2_tutorials`` and run ``colcon build --packages-skip-build-finished --cmake-args -DCMAKE_BUILD_TYPE=Release`` from ``~/ws_moveit`` so ``colcon`` does not reconfigure and rebuild the prebuilt MoveIt 2 packages.)*
    - Because the container runs as ``root``, prefer creating and editing source files on your host (or run ``sudo chown -R "$(id -u):$(id -g)" ~/ws_tutorials/src`` on the host if you created files inside the container).
 
 .. note::
