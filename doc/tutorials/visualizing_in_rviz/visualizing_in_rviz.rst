@@ -3,6 +3,11 @@ Visualizing In RViz
 
 This tutorial will introduce you to a tool that can help you more easily understand what your MoveIt application is doing by rendering visualizations in RViz.
 
+.. tip::
+
+   The complete reference ``hello_moveit.cpp`` source for the end of this tutorial is available at :codedir:`hello_moveit.cpp <tutorials/visualizing_in_rviz/hello_moveit.cpp>` (or locally at ``src/moveit2_tutorials/doc/tutorials/visualizing_in_rviz/hello_moveit.cpp``).
+   If you are working in a Docker container and need help inspecting or editing ``package.xml``, ``CMakeLists.txt``, and ``hello_moveit.cpp``, see :ref:`Reading and Editing Files in the Container <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Reading and Editing Files in the Container>`.
+
 Prerequisites
 -------------
 

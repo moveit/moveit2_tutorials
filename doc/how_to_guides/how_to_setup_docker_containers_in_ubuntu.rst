@@ -8,6 +8,7 @@ Learning Objectives
 
 - How to use ``docker compose`` with prebuilt ``moveit/moveit2`` Docker images to run MoveIt 2 and the tutorials
 - How to bind-mount and build your own ROS 2 packages (or a custom branch of ``moveit2_tutorials``) in an overlay workspace on top of a prebuilt image
+- How to read and edit tutorial or workspace files when working inside a Docker container
 
 Requirements
 ------------
@@ -114,6 +115,48 @@ This keeps the container's prebuilt MoveIt underlay intact (``/root/ws_moveit/in
 .. note::
 
    Do not follow :ref:`create_colcon_workspace` inside a ``-release`` container unless you want to replace the Debian binaries — the host build guide removes ``ros-$ROS_DISTRO-moveit*`` and rebuilds MoveIt 2 from source.
+
+Reading and Editing Files in the Container
+------------------------------------------
+
+Prebuilt ``moveit/moveit2`` images are minimal and do not include a graphical text editor, ``nano``, or ``vim`` by default. Use whichever option below fits your workflow:
+
+1. **Edit bind-mounted files on your host (recommended):**
+   If you launched the container with ``-v "$HOME/ws_tutorials/src:/root/ws_tutorials/src"``, ``/root/ws_tutorials/src/hello_moveit/src/hello_moveit.cpp`` inside the container is the exact same file as ``~/ws_tutorials/src/hello_moveit/src/hello_moveit.cpp`` on your host. Open and edit it directly with any editor on your host (VS Code, ``gedit``, ``vim``, etc.).
+
+   .. note::
+
+      Because the container runs as ``root``, files created inside the container (for example by ``ros2 pkg create`` or ``vcs import``) will be owned by ``root`` on the host. If your host editor fails to save with a permission error, claim ownership on your host:
+
+      .. code-block:: bash
+
+          sudo chown -R "$(id -u):$(id -g)" ~/ws_tutorials/src
+
+2. **Attach VS Code to the running container:**
+   To inspect or edit files that live inside the container filesystem (such as ``/root/ws_moveit/src/moveit2_tutorials/...`` or the prebuilt ``/root/ws_moveit/src/hello_moveit/...`` in a ``-tutorial-source`` image), install the `Dev Containers <https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers>`_ extension in VS Code and run **Dev Containers: Attach to Running Container...** targeting ``moveit2_container``.
+
+3. **Read and edit from the container shell (CLI):**
+
+   - **Read a file without installing anything:** use ``less`` or ``cat``, e.g.:
+
+     .. code-block:: bash
+
+         less /root/ws_moveit/src/hello_moveit/src/hello_moveit.cpp
+
+   - **Edit a file inside the container:** refresh the cleared apt cache first and install a lightweight terminal editor such as ``nano`` (or ``vim``):
+
+     .. code-block:: bash
+
+         apt-get update && apt-get install -y nano
+         nano /root/ws_tutorials/src/hello_moveit/src/hello_moveit.cpp
+
+     *(If your container was started with ``--rm``, changes saved outside a host bind-mount are lost when the container exits.)*
+
+   - **Copy a single file between the container and your host:** run ``docker cp`` on the host, for example:
+
+     .. code-block:: bash
+
+         docker cp moveit2_container:/root/ws_moveit/src/hello_moveit/src/hello_moveit.cpp .
 
 Difference Between Release and Source Images
 --------------------------------------------
