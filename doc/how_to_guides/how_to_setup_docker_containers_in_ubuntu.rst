@@ -38,6 +38,21 @@ If you do not complete these additional steps you will need to preface all ``doc
    You can replace ``DOCKER_IMAGE`` with other Docker image names, such as ``main-jazzy-tutorial-source`` or ``humble-humble-tutorial-source``.
    This is based on the convention ``<MoveIt branch name>-<ROS distro name>-tutorial-source``.
 
+   .. note::
+
+      The ``DOCKER_IMAGE`` behavior defaults to the image path to be prefixed with ``moveit/moveit2:`` (full path becomes ``moveit/moveit2:${DOCKER_IMAGE}``).
+      To run a custom or user-defined image (such as a local build or an image from another registry), set ``DOCKER_IMAGE_FULL`` instead (requires Docker Compose v2+):
+
+      .. code-block:: bash
+
+         DOCKER_IMAGE_FULL=my_custom_image:tag docker compose run --rm --name moveit2_container gpu
+
+      On platforms where Docker Compose v2 is not available (for example, legacy ``docker-compose`` v1, which does not support nested variable substitution), modify your local ``docker-compose.yml`` directly and replace ``image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE}}`` on the ``cpu`` / ``gpu`` service with your image name, for example:
+
+      .. code-block:: yaml
+
+         image: my_custom_image:tag
+
    Similarly, you can replace the ``gpu`` service name with ``cpu`` if you do not wish to run using NVIDIA GPU drivers and you can change the name of the container by replacing ``moveit2_container``.
    The ``--rm`` argument will remove the container when you stop (or exit) it, otherwise you can keep your modified container on disk and start it using ``docker start moveit2_container``.
 
