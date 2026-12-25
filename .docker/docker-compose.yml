@@ -2,11 +2,13 @@
 #   Humble on a NVIDIA system:
 #   DOCKER_IMAGE=humble-humble-tutorial-source docker compose run gpu
 #   Rolling without discrete graphics:
-#   DOCKER_IMAGE=main-rolling-tutorial-source compose run cpu
+#   DOCKER_IMAGE=main-rolling-tutorial-source docker compose run cpu
+#   Custom / user-defined image (requires Docker Compose v2+):
+#   DOCKER_IMAGE_FULL=my_custom_image:tag docker compose run gpu
 
 services:
   cpu:
-    image: moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}
+    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}}
     container_name: moveit2_container_cpu
     privileged: true
     network_mode: host
@@ -18,7 +20,7 @@ services:
       QT_X11_NO_MITSHM: 1
       DISPLAY: $DISPLAY
   gpu:
-    image: moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}
+    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}}
     container_name: moveit2_container_gpu
     privileged: true
     network_mode: host
