@@ -42,6 +42,21 @@ If you do not complete these additional steps you will need to preface all ``doc
    - **Source images** (MoveIt 2 built from source, ready for your own workspace): ``lyrical-source``, ``jazzy-source``, or ``rolling-source``.
    - **Release images** (MoveIt 2 installed via Debian binaries): ``jazzy-release``, ``humble-release``, or ``rolling-release``.
 
+   .. note::
+
+      The ``DOCKER_IMAGE`` behavior defaults to the image path to be prefixed with ``moveit/moveit2:`` (full path becomes ``moveit/moveit2:${DOCKER_IMAGE}``).
+      To run a custom or user-defined image (such as a local build or an image from another registry), set ``DOCKER_IMAGE_FULL`` instead (requires Docker Compose v2+):
+
+      .. code-block:: bash
+
+         DOCKER_IMAGE_FULL=my_custom_image:tag docker compose run --rm --name moveit2_container gpu
+
+      On platforms where Docker Compose v2 is not available (for example, legacy ``docker-compose`` v1, which does not support nested variable substitution), modify your local ``docker-compose.yml`` directly and replace ``image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE}}`` on the ``cpu`` / ``gpu`` service with your image name, for example:
+
+      .. code-block:: yaml
+
+         image: my_custom_image:tag
+
    Similarly, you can replace the ``gpu`` service name with ``cpu`` if you do not wish to run using NVIDIA GPU drivers, and you can change the name of the container by replacing ``moveit2_container``.
    The ``--rm`` argument removes the container when you stop (or exit) it; omit ``--rm`` if you want to keep your modified container on disk and restart it later using ``docker start -ai moveit2_container``.
 
