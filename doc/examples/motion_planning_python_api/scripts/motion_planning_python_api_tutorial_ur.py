@@ -43,7 +43,7 @@ def plan_and_execute(
     if plan_result:
         logger.info("Executing plan")
         robot_trajectory = plan_result.trajectory
-        robot.execute(robot_trajectory, controllers=[])  #, blocking=True
+        robot.execute(robot_trajectory, controllers=[])  # , blocking=True
     else:
         logger.error("Planning failed")
 
@@ -72,7 +72,7 @@ def main():
 
     # set plan start state to current state of robot, command above fails planning if robot is not in home state.
     ur_manipulator.set_start_state_to_current_state()
-    
+
     # set pose goal using predefined state
     ur_manipulator.set_goal_state(configuration_name="up")
 
@@ -161,7 +161,7 @@ def main():
 
     # initialise multi-pipeline plan request parameters
     multi_pipeline_plan_request_params = MultiPipelinePlanRequestParameters(
-        ur, ["ompl_rrtc", "chomp_planner"] #, "chomp", "pilz_lin", "ompl_rrt_star"]
+        ur, ["ompl_rrtc", "chomp_planner"]  # , "chomp", "pilz_lin", "ompl_rrt_star"]
     )
 
     # plan to goal

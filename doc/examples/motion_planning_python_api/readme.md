@@ -4,16 +4,16 @@ The main reason to change this tutorial specifically for a UR robot is that the 
 
 
 ## Dependencies
-This tutorial example requires [Universal Robots ROS2 Driver](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/main) 
-and [Universal Robots ROS2 Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) 
+This tutorial example requires [Universal Robots ROS2 Driver](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/main)
+and [Universal Robots ROS2 Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description)
 
 ## Simulated UR
-A summary of instructions to set up a simulated UR5 is added in the folder `ur_sim` 
+A summary of instructions to set up a simulated UR5 is added in the folder `ur_sim`
 
-## UR motion planning pyton api tutorial
+## UR motion planning Python API tutorial
 Launch the tutorial to see the moveit_py interface control the simulated UR robot:
 
-Warning: Do NOT run this directly on a real robot yet, the planned trajectories result in big movements of the robot, which will likely cause collisions with a table. 
+Warning: Do NOT run this directly on a real robot yet, the planned trajectories result in big movements of the robot, which will likely cause collisions with a table.
 
 ```
 ros2 launch moveit2_tutorials motion_planning_python_api_tutorial_ur.launch.py ur_type:=ur5

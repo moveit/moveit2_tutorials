@@ -1,6 +1,6 @@
 # Workspace installation/startup instruction
 
-This installation instruction assumes you have ROS2 installed on a Ubuntu 22 system, and is just a short summary that links the user to relevant other readme files and sometimes has specific instruction for this situation. 
+This installation instruction assumes you have ROS2 installed on a Ubuntu 22 system, and is just a short summary that links the user to relevant other readme files and sometimes has specific instruction for this situation.
 To start create a folder in the home directory for the workspace and go there
    ```
    mkdir -p ~/ros2_ws/src
@@ -15,10 +15,10 @@ source ~/ros2_ws/install/local_setup.bash
 ```
 
 ## Install the Universal robot ROS2 driver
-Follow the installation instructions for an installation from source in this workspace on the [Universal Robots ROS2 Driver humble GIT](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/humble) 
+Follow the installation instructions for an installation from source in this workspace on the [Universal Robots ROS2 Driver humble GIT](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/humble)
 
 ## Install the Universal robot description package
-Follow the installation instructions for an installation from source in this workspace on the [Universal Robots ROS2 Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) 
+Follow the installation instructions for an installation from source in this workspace on the [Universal Robots ROS2 Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description)
 
 
 ### Installing Docker for Ubuntu
@@ -96,24 +96,24 @@ Simply running the robot simulation can be done using:
 docker run --rm -it -e ROBOT_MODEL=UR5 -p 5900:5900 -p 6080:6080 universalrobots/ursim_cb3
 ```
 
-To control the robot via ROS2 (also in simulation) we require to also install and run an external control program on the robot. 
+To control the robot via ROS2 (also in simulation) we require to also install and run an external control program on the robot.
 
 To install and use the URCap external control with a real robot, follow the instructions from the ROS Driver for [e-Series](https://github.com/UniversalRobots/Universal_Robots_ROS_Driver/blob/master/ur_robot_driver/doc/install_urcap_e_series.md)
-or for [cb3-Series](https://github.com/UniversalRobots/Universal_Robots_ROS_Driver/blob/master/ur_robot_driver/doc/install_urcap_cb3.md). 
- 
-For the robot simulation thes steps have been performed already and result in the files that are included in "ursim_init_folder_structure.zip". Place the contents of this .zip in the home directory, such that there is a new folder `.ursim`
+or for [cb3-Series](https://github.com/UniversalRobots/Universal_Robots_ROS_Driver/blob/master/ur_robot_driver/doc/install_urcap_cb3.md).
 
-The next step is to run the URsim docker and mount the /urcaps folder to a folder containing the urcaps jar files, at start time: 
+For the robot simulation these steps have been performed already and result in the files that are included in "ursim_init_folder_structure.zip". Place the contents of this .zip in the home directory, such that there is a new folder `.ursim`
+
+The next step is to run the URsim docker and mount the /urcaps folder to a folder containing the urcaps jar files, at start time. If the first URSim container from above is still running, stop it first so ports `5900` and `6080` do not conflict:
 ```
 docker run --rm -it -p 5900:5900 -p 6080:6080 -v ${HOME}/.ursim/urcaps:/urcaps -v ${HOME}/.ursim/programs:/ursim/programs --name ursim universalrobots/ursim_cb3
 ```
 
-With the Simulated robot running and the workspaces sourced it is finally possible to start controlling the robot trough ros
-First, launch the robot control which sets up the connection with the simulated robot (This assumes the IP's are al set correctly, the docker takes `172.17.0.2` as default)
+With the simulated robot running and the workspaces sourced it is finally possible to start controlling the robot through ROS.
+First, get the running `ursim` container's IP address (it is often `172.17.0.2`, but may differ if other containers are running) and launch robot control:
 
 ```
-ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur5 robot_ip:=172.17.0.2 launch_rviz:=false
+URSIM_IP=$(docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ursim)
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur5 robot_ip:="${URSIM_IP}" launch_rviz:=false
 ```
 
 Using the teachpendant of the simulated robot, start ext_ctrl.urp, to allow the robot to be controlled by a remote interface.
-

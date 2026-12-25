@@ -39,7 +39,12 @@ from ur_moveit_config.launch_common import load_yaml
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import (
+    Command,
+    FindExecutable,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+)
 
 
 def launch_setup(context, *args, **kwargs):
@@ -65,20 +70,37 @@ def launch_setup(context, *args, **kwargs):
         [FindPackageShare(description_package), "config", ur_type, "joint_limits.yaml"]
     )
     kinematics_params = PathJoinSubstitution(
-        [FindPackageShare(description_package), "config", ur_type, "default_kinematics.yaml"]
+        [
+            FindPackageShare(description_package),
+            "config",
+            ur_type,
+            "default_kinematics.yaml",
+        ]
     )
     physical_params = PathJoinSubstitution(
-        [FindPackageShare(description_package), "config", ur_type, "physical_parameters.yaml"]
+        [
+            FindPackageShare(description_package),
+            "config",
+            ur_type,
+            "physical_parameters.yaml",
+        ]
     )
     visual_params = PathJoinSubstitution(
-        [FindPackageShare(description_package), "config", ur_type, "visual_parameters.yaml"]
+        [
+            FindPackageShare(description_package),
+            "config",
+            ur_type,
+            "visual_parameters.yaml",
+        ]
     )
 
     robot_description_content = Command(
         [
             PathJoinSubstitution([FindExecutable(name="xacro")]),
             " ",
-            PathJoinSubstitution([FindPackageShare(description_package), "urdf", description_file]),
+            PathJoinSubstitution(
+                [FindPackageShare(description_package), "urdf", description_file]
+            ),
             " ",
             "robot_ip:=xxx.yyy.zzz.www",
             " ",
@@ -141,7 +163,9 @@ def launch_setup(context, *args, **kwargs):
             " ",
         ]
     )
-    robot_description_semantic = {"robot_description_semantic": robot_description_semantic_content}
+    robot_description_semantic = {
+        "robot_description_semantic": robot_description_semantic_content
+    }
 
     robot_description_kinematics = PathJoinSubstitution(
         [FindPackageShare(moveit_config_package), "config", "kinematics.yaml"]
@@ -155,15 +179,38 @@ def launch_setup(context, *args, **kwargs):
     }
 
     # Planning Configuration
+    default_request_adapters = [
+        "default_planning_request_adapters/ResolveConstraintFrames",
+        "default_planning_request_adapters/ValidateWorkspaceBounds",
+        "default_planning_request_adapters/CheckStartStateBounds",
+        "default_planning_request_adapters/CheckStartStateCollision",
+    ]
+    default_response_adapters = [
+        "default_planning_response_adapters/AddTimeOptimalParameterization",
+        "default_planning_response_adapters/ValidateSolution",
+        "default_planning_response_adapters/DisplayMotionPath",
+    ]
+    pilz_response_adapters = [
+        "default_planning_response_adapters/ValidateSolution",
+        "default_planning_response_adapters/DisplayMotionPath",
+    ]
+
+    ompl_planning_yaml = dict(
+        load_yaml("ur_moveit_config", "config/ompl_planning.yaml") or {}
+    )
+    ompl_planning_yaml.pop("planning_plugin", None)
+    ompl_pipeline_defaults = {
+        "planning_plugins": ["ompl_interface/OMPLPlanner"],
+        "request_adapters": default_request_adapters,
+        "response_adapters": default_response_adapters,
+        "start_state_max_bounds_error": 0.1,
+    }
     ompl_planning_pipeline_config = {
         "move_group": {
-            "planning_plugin": "ompl_interface/OMPLPlanner",
-            "request_adapters": """default_planner_request_adapters/AddTimeOptimalParameterization default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints""",
-            "start_state_max_bounds_error": 0.1,
+            **ompl_planning_yaml,
+            **ompl_pipeline_defaults,
         }
     }
-    ompl_planning_yaml = load_yaml("ur_moveit_config", "config/ompl_planning.yaml")
-    ompl_planning_pipeline_config["move_group"].update(ompl_planning_yaml)
 
     # Trajectory Execution Configuration
     controllers_yaml = load_yaml("ur_moveit_config", "config/controllers.yaml")
@@ -213,8 +260,7 @@ def launch_setup(context, *args, **kwargs):
             planning_scene_monitor_parameters,
             {"use_sim_time": use_sim_time},
             warehouse_ros_config,
-            
-            #Publish the descriptions for moveitpy
+            # Publish the descriptions for moveitpy
             {"publish_robot_description": True},
             {"publish_robot_description_semantic": True},
         ],
@@ -257,39 +303,51 @@ def launch_setup(context, *args, **kwargs):
         output="screen",
     )
 
-    # Start setting up the required parameters for the moveit_py node 
-    moveit_py_yaml = load_yaml("moveit2_tutorials", "config/motion_planning_python_api_tutorial.yaml")
+    # Start setting up the required parameters for the moveit_py node
+    moveit_py_yaml = load_yaml(
+        "moveit2_tutorials", "config/motion_planning_python_api_tutorial.yaml"
+    )
     ur_ompl_planning_pipeline_config = {
         "ompl": {
-            "planning_plugin": "ompl_interface/OMPLPlanner",
-            "request_adapters": """default_planner_request_adapters/AddTimeOptimalParameterization default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints""",
-            "start_state_max_bounds_error": 0.1, 
-            "planner_id": "RRTConnectkConfigDefault"
+            **ompl_planning_yaml,
+            **ompl_pipeline_defaults,
+            "planner_id": "RRTConnectkConfigDefault",
         }
-    }    
-    ur_ompl_planning_pipeline_config["ompl"].update(ompl_planning_yaml)
+    }
 
     # Not tested with CHOMP and Pilz, just added this to be able to use the original moveit2_tutorials yaml file.
     ur_chomp_planning_pipeline_config = {
         "chomp": {
-            "planning_plugin": "chomp_interface/CHOMPPlanner",
-            "request_adapters": "default_planner_request_adapters/AddTimeOptimalParameterization default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints",
+            "planning_plugins": ["chomp_interface/CHOMPPlanner"],
+            "request_adapters": default_request_adapters,
+            "response_adapters": default_response_adapters,
             "start_state_max_bounds_error": 0.1,
         }
     }
 
     ur_pilz_planning_pipeline_config = {
         "pilz_industrial_motion_planner": {
-            "planning_plugin": "pilz_industrial_motion_planner/CommandPlanner",
-            "request_adapters": "default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints",
+            "planning_plugins": ["pilz_industrial_motion_planner/CommandPlanner"],
+            "request_adapters": default_request_adapters,
+            "response_adapters": pilz_response_adapters,
             "default_planner_config": "PTP",
             "planner_id": "PTP",
         }
     }
 
-    pilz_cartesian_limits_yaml = load_yaml("moveit2_tutorials", "config/pilz_cartesian_limits.yaml")
-    robot_description_planning["robot_description_planning"].update(pilz_cartesian_limits_yaml)
-    moveit_py_yaml["plan_request_params"].update({"planner_id": "RRTConnectkConfigDefault", "planning_time": 1.0, "planning_pipeline": "ompl"})
+    pilz_cartesian_limits_yaml = load_yaml(
+        "moveit2_tutorials", "config/pilz_cartesian_limits.yaml"
+    )
+    robot_description_planning["robot_description_planning"].update(
+        pilz_cartesian_limits_yaml
+    )
+    moveit_py_yaml["plan_request_params"].update(
+        {
+            "planner_id": "RRTConnectkConfigDefault",
+            "planning_time": 1.0,
+            "planning_pipeline": "ompl",
+        }
+    )
     # To initialize the planning with Pilz comment upper line and uncomment following line:
     # moveit_py_yaml["plan_request_params"].update({"planner_id": "PTP", "planning_time": 1.0, "planning_pipeline": "pilz_industrial_motion_planner"})
 
@@ -297,7 +355,11 @@ def launch_setup(context, *args, **kwargs):
         moveit_py_yaml,
         robot_description,
         robot_description_semantic,
-        {"robot_description_kinematics": load_yaml("moveit2_tutorials", "config/ur_kinematics.yaml")},
+        {
+            "robot_description_kinematics": load_yaml(
+                "moveit2_tutorials", "config/ur_kinematics.yaml"
+            )
+        },
         ur_ompl_planning_pipeline_config,
         ur_chomp_planning_pipeline_config,
         ur_pilz_planning_pipeline_config,
@@ -305,6 +367,7 @@ def launch_setup(context, *args, **kwargs):
         moveit_controllers,
         planning_scene_monitor_parameters,
         trajectory_execution,
+        {"use_sim_time": use_sim_time},
         {
             "publish_robot_description": True,
             "publish_robot_description_semantic": True,
@@ -318,15 +381,15 @@ def launch_setup(context, *args, **kwargs):
     moveit_args = dict()
     for d in moveit_args_not_concatenated:
         moveit_args.update(d)
-            
+
     moveit_py_node = Node(
         name="moveit_py",
         package="moveit2_tutorials",
         executable="motion_planning_python_api_tutorial_ur.py",
         output="both",
-        parameters=[moveit_args]        
+        parameters=[moveit_args],
     )
-    
+
     nodes_to_start = [move_group_node, rviz_node, servo_node, moveit_py_node]
 
     return nodes_to_start
@@ -432,10 +495,16 @@ def generate_launch_description():
         )
     )
     declared_arguments.append(
-        DeclareLaunchArgument("launch_rviz", default_value="true", description="Launch RViz?")
+        DeclareLaunchArgument(
+            "launch_rviz", default_value="true", description="Launch RViz?"
+        )
     )
     declared_arguments.append(
-        DeclareLaunchArgument("launch_servo", default_value="true", description="Launch Servo?")
+        DeclareLaunchArgument(
+            "launch_servo", default_value="true", description="Launch Servo?"
+        )
     )
 
-    return LaunchDescription(declared_arguments + [OpaqueFunction(function=launch_setup)])
+    return LaunchDescription(
+        declared_arguments + [OpaqueFunction(function=launch_setup)]
+    )
