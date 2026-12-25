@@ -167,21 +167,69 @@ or you can include selected sub-components as follows:
 
 Note that the above syntax will automatically look for configuration files that match the default file naming patterns described in this document.
 If you have a different naming convention, you can use the functions available in ``MoveItConfigsBuilder`` to directly set file names.
-For example, to use a non-default robot description and IK solver file path, and configure planning pipelines:
+Using the launch file from :doc:`/doc/tutorials/quickstart_in_rviz/quickstart_in_rviz_tutorial` as an example:
 
 .. code-block:: python
 
     from moveit_configs_utils import MoveItConfigsBuilder
 
+    # Define xacro mappings for the robot description file
+    launch_arguments = {
+        "robot_ip": "xxx.yyy.zzz.www",
+        "use_fake_hardware": "true",
+        "gripper": "robotiq_2f_85",
+        "dof": "7",
+    }
+
+    # Load the robot configuration
     moveit_config = (
-        MoveItConfigsBuilder("my_robot")
-        .robot_description(file_path="config/my_robot.urdf.xacro")
-        .robot_description_kinematics(file_path="config/my_kinematics_solver.yaml")
+        MoveItConfigsBuilder(
+            "gen3", package_name="kinova_gen3_7dof_robotiq_2f_85_moveit_config"
+        )
+        .robot_description(mappings=launch_arguments)
+        .trajectory_execution(file_path="config/moveit_controllers.yaml")
+        .planning_scene_monitor(
+            publish_robot_description=True, publish_robot_description_semantic=True
+        )
         .planning_pipelines(
-            pipelines=["ompl", "pilz_industrial_motion_planner"],
-            default_planning_pipeline="pilz_industrial_motion_planner",
+            pipelines=["ompl", "stomp", "pilz_industrial_motion_planner"]
         )
         .to_moveit_configs()
     )
+
+
+``MoveItConfigsBuilder`` (:moveit_codedir:`defined here <moveit_configs_utils/moveit_configs_utils/moveit_configs_builder.py>`) requires a ``robot_name`` and optionally accepts a ``package_name``:
+
+* ``MoveItConfigsBuilder("robot_name")`` searches for a package named ``robot_name_moveit_config``.
+* ``MoveItConfigsBuilder("robot_name", package_name="package_name")`` stores ``"robot_name"`` as the robot name and loads the explicitly specified ``"package_name"`` package.
+
+As seen above, ``"gen3"`` is the robot name, and MoveIt looks for the package ``kinova_gen3_7dof_robotiq_2f_85_moveit_config`` instead of ``gen3_moveit_config``.
+
+``.robot_description`` can optionally take a ``file_path`` to the robot's URDF or ``.urdf.xacro`` file and/or a ``mappings`` dictionary of xacro arguments.
+The ``file_path`` must be relative to your MoveIt config package (or an absolute path), so if the file is ``robot_package/config/robot_name.urdf`` you would pass ``.robot_description(file_path="config/robot_name.urdf")``.
+If you don't provide a ``file_path``, ``MoveItConfigsBuilder`` first checks for ``config/robot_name.urdf.xacro`` in the MoveIt config package, then checks the URDF package and path recorded in ``.setup_assistant`` if present, and otherwise falls back to ``config/robot_name.urdf`` in the MoveIt config package.
+
+``.trajectory_execution`` loads trajectory execution and MoveIt controller manager's parameters from an optionally provided ``file_path``.
+If a file path isn't given, MoveIt looks in the package's ``config`` folder for files matching ``*_controllers.yaml``.
+
+``.planning_scene_monitor`` allows you to set boolean flags controlling which scene information is published (see the :doc:`Planning Scene Monitor </doc/concepts/planning_scene_monitor>` concepts page for details).
+
+``.planning_pipelines`` allows you to list the names of the planners you want available to be used by your robot:
+
+* If you opt to not list pipelines, as in ``.planning_pipelines()``, MoveIt will look in the ``config`` folder of your package for files that end with ``_planning.yaml``.
+* Additionally, if no pipelines are listed, MoveIt will load a set of planners from its own library; this can be disabled by adding ``load_all=False`` as an argument to ``.planning_pipelines()``.
+* Listing the planner names specifies which planners MoveIt should load; again, these should be in your ``config`` folder.
+* MoveIt will also pick one of your planners to be the default planner:
+
+  * If :doc:`OMPL </doc/examples/ompl_interface/ompl_interface_tutorial>` is one of your planners, it will be the default planner unless you set ``default_planning_pipeline`` to your desired default planner, as in:
+
+    .. code-block:: python
+
+        .planning_pipelines(
+            pipelines=["ompl", "your_favorite_planner"],
+            default_planning_pipeline="your_favorite_planner",
+        )
+
+  * If OMPL is not in your planner list and you don't set a default planner, MoveIt will pick the first planner in the list.
 
 Now that you have read this page, you should be able to better understand the launch files available throughout the MoveIt 2 tutorials, and when encountering other MoveIt configuration packages in the wild.
