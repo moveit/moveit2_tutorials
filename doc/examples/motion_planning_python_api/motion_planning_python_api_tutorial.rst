@@ -380,3 +380,25 @@ For example: ::
                         original_joint_positions,
                 )
                 robot_state.update()  # required to update transforms
+
+Running with a Universal Robots (UR) Arm
+----------------------------------------
+An equivalent example for Universal Robots arms is also included in :codedir:`examples/motion_planning_python_api`.
+The required UR packages (``ur_description``, ``ur_moveit_config``, and ``ur_robot_driver``) are declared in this repository's ``package.xml``, so they are installed automatically by ``rosdep install`` (and included in prebuilt ``moveit/moveit2:*-tutorial-source`` Docker images).
+
+By default, the launch file uses mock hardware (``use_mock_hardware:=true``), so it runs without a physical robot or URSim:
+
+.. code-block:: bash
+
+        ros2 launch moveit2_tutorials motion_planning_python_api_tutorial_ur.launch.py ur_type:=ur5
+
+.. warning::
+
+        Do **not** run ``motion_planning_python_api_tutorial_ur.py`` directly against a real robot without checking workspace clearances and adding collision objects; the demo plans large motions across the workspace.
+
+To run against the official URSim Docker simulator instead of mock hardware, follow the `Universal Robots URSim Docker instructions <https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/{DISTRO}/doc/ur_client_library/doc/setup/ursim_docker.html>`__, start the external control program on the simulated teach pendant, and pass the running container's IP address:
+
+.. code-block:: bash
+
+        ros2 launch moveit2_tutorials motion_planning_python_api_tutorial_ur.launch.py \
+                ur_type:=ur5 use_mock_hardware:=false robot_ip:=<ursim_ip>
