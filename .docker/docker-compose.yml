@@ -8,20 +8,20 @@
 
 services:
   cpu:
-    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE}}
-    container_name: moveit2_container
+    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}}
+    container_name: moveit2_container_cpu
     privileged: true
     network_mode: host
     command: /bin/bash
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
-      - $XAUTHORITY:/root/.Xauthority
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority
     environment:
       QT_X11_NO_MITSHM: 1
       DISPLAY: $DISPLAY
   gpu:
-    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE}}
-    container_name: moveit2_container
+    image: ${DOCKER_IMAGE_FULL:-moveit/moveit2:${DOCKER_IMAGE:-lyrical-source}}
+    container_name: moveit2_container_gpu
     privileged: true
     network_mode: host
     command: /bin/bash
@@ -34,7 +34,7 @@ services:
               capabilities: [gpu]
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
-      - $XAUTHORITY:/root/.Xauthority
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority
     environment:
       QT_X11_NO_MITSHM: 1
       DISPLAY: $DISPLAY
