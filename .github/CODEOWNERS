@@ -1,0 +1,2 @@
+# Require a human MoveIt maintainer/admin review alongside automated reviews (e.g., CodeRabbit).
+* @moveit/moveit2-maintainers @moveit/ros2_admins
