@@ -1,14 +1,9 @@
-:moveit1:
-
-..
-   Once updated for MoveIt 2, remove all lines above title (including this comment and :moveit1: tag)
-
 Subframes
 ============================
 
-Subframes are frames that are defined on `CollisionObjects <http://docs.ros.org/api/moveit_msgs/html/msg/CollisionObject.html>`_.
+Subframes are frames that are defined on `CollisionObjects <https://docs.ros.org/en/rolling/p/moveit_msgs/msg/CollisionObject.html>`_.
 They can be used to define points of interest on objects that you place in the scene, such as
-the opening of a bottle, the the tip of a screwdriver, or the head of a screw.
+the opening of a bottle, the tip of a screwdriver, or the head of a screw.
 They can be used for planning and to write robot instructions such as "*pick up the bottle, then
 move the opening under the spout of the tap*", or "*pick up the screwdriver, then place it above
 the head of the screw*".
@@ -26,20 +21,26 @@ In this animation, the robot moves the tip of the cylinder to different position
 
 Running The Demo
 ----------------
-After having completed the steps in :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`, open two terminals. In the first terminal, execute this command to load up a panda, and wait for everything to finish loading: ::
+After having completed the steps in :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`, open two terminals. In the first terminal, execute this command to load up a Panda robot, and wait for everything to finish loading:
 
-    roslaunch panda_moveit_config demo.launch
+.. code-block:: bash
 
-In the second terminal run the tutorial: ::
+    ros2 launch moveit_resources_panda_moveit_config demo.launch.py
 
-    rosrun moveit_tutorials subframes_tutorial
+In the second terminal run the tutorial:
+
+.. code-block:: bash
+
+    ros2 run moveit2_tutorials subframes_tutorial
+
+*(Alternatively, you can use ``ros2 launch moveit2_tutorials subframes_tutorial.launch.py``.)*
 
 In this terminal you should be able to enter numbers from 1-12 to send commands, and to see how the robot and the scene react.
 
 
 The Code
 ---------------
-The code for this example can be seen :codedir:`here <examples/subframes>` in the moveit_tutorials GitHub project and is explained in detail below.
+The code for this example can be seen :codedir:`here <examples/subframes>` in the ``moveit2_tutorials`` GitHub project and is explained in detail below.
 
 The code spawns a box and a cylinder in the planning scene, attaches the cylinder to the
 robot, and then lets you send motion commands via the command line. It also defines two
@@ -61,13 +62,11 @@ The translation and quaternion can then be used to create the Transform and regi
 
 Visualizing subframes
 ---------------------
-There is currently no visualization for subframes, but pull requests for this feature are welcome!
+To display the subframes of objects in RViz, open the ``PlanningScene`` display settings and check the ``Show Subframes`` box (you may need to disable and re-enable the ``PlanningScene`` display for the subframes to appear).
 
 Troubleshooting
 ---------------
-For older moveit_config packages that you have not generated yourself recently, the planning adapter
+For older ``moveit_config`` packages that you have not generated yourself recently, the planning request adapter
 required for subframes might not be configured, and the subframe link might not be found. To fix this for your
-moveit_config package, open the ``ompl_planning_pipeline.launch`` file in the ``<robot_moveit_config>/launch``
-folder of your robot. For the Panda robot it is :panda_codedir:`this <launch/ompl_planning_pipeline.launch.xml>` file.
-Edit this launch file, find the lines where ``<arg name="planning_adapters">`` is mentioned and insert ``default_planning_request_adapters/ResolveConstraintFrames`` after
-the line ``default_planning_request_adapters/FixStartStatePathConstraints``.
+``moveit_config`` package, open ``config/ompl_planning.yaml`` in the ``<robot_moveit_config>`` folder of your robot
+and ensure ``default_planning_request_adapters/ResolveConstraintFrames`` is included under ``request_adapters``.
