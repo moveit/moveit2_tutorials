@@ -8,9 +8,32 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.docker/**'
+      - '.dockerignore'
+      - '.github/upstream.repos'
+      - '.github/workflows/docker.yml'
+      - '.github/workflows/docker-images.yml'
+      - 'CMakeLists.txt'
+      - 'package.xml'
+      - 'doc/examples/**'
+      - 'doc/how_to_guides/**'
+      - 'doc/tutorials/planning_around_objects/**'
+      - 'doc/tutorials/pick_and_place_with_moveit_task_constructor/**'
+
+permissions:
+  contents: read
 
 jobs:
   call-docker-images:
+    # Fork PR tokens cannot receive packages: write required by docker-images.yml.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/docker-images.yml
     secrets: inherit
 

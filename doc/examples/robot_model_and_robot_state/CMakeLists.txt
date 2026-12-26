@@ -10,3 +10,8 @@ install(TARGETS robot_model_and_robot_state_tutorial
 install(DIRECTORY launch
     DESTINATION share/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+  find_package(ros_testing REQUIRED)
+  add_ros_test(test/robot_model_and_robot_state_tutorial.test.py TIMEOUT 120)
+endif()

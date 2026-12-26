@@ -63,6 +63,7 @@
   <exec_depend>kinova_gen3_7dof_robotiq_2f_85_moveit_config</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ros_testing</test_depend>
 
   <export>

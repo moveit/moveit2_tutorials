@@ -27,3 +27,8 @@ install(DIRECTORY launch
 install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+  find_package(ros_testing REQUIRED)
+  add_ros_test(test/pose_tracking_tutorial.test.py TIMEOUT 120)
+endif()

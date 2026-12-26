@@ -10,3 +10,8 @@ install(TARGETS planning_scene_tutorial
 install(DIRECTORY launch
     DESTINATION share/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+  find_package(ros_testing REQUIRED)
+  add_ros_test(test/planning_scene_tutorial.test.py TIMEOUT 120)
+endif()
