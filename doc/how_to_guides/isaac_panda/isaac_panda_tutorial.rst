@@ -136,11 +136,11 @@ Computer Setup
   docker compose build base
 
 .. note::
-  By default, the image builds for **ROS 2 Lyrical**. However, because Isaac Sim only supports **ROS 2 Jazzy** and **ROS 2 Humble**, build the container for **ROS 2 Jazzy** to communicate with Isaac Sim:
+  By default, the image builds for **ROS 2 Jazzy** (recommended for Isaac Sim 6.1). To build for **ROS 2 Humble** (e.g., for Isaac Sim 4.5), pass ``--build-arg ROS_DISTRO=humble``:
 
   .. code-block:: bash
 
-    docker compose build --build-arg ROS_DISTRO=jazzy base
+    docker compose build --build-arg ROS_DISTRO=humble base
 
 
 Running the MoveIt Interactive Marker Demo with Mock Components (w/o Isaac Sim)
@@ -180,13 +180,15 @@ Running the MoveIt Interactive Marker Demo with Isaac Sim
    .. tab:: Docker (Recommended)
 
       **Step 2a: Start the Isaac Sim container.**
-      Grant local X11 display access and launch the Isaac Sim container in the background (named ``isaac-sim``):
+      Grant X11 display access only to the container user and launch the Isaac Sim container in the background (named ``isaac-sim``).
+      When finished, revoke the X11 grant with ``xhost -SI:localuser:root`` (or ``xhost -SI:localuser:#1234`` if using the ``-u 1234:1234`` cache-mount variant below):
 
       .. code-block:: bash
 
-        xhost +local:
+        xhost +SI:localuser:root
         docker run --name isaac-sim -d --entrypoint bash --gpus all --network=host --ipc=host \
           -e ACCEPT_EULA=Y -e DISPLAY=$DISPLAY \
+          -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0} \
           -e XAUTHORITY=/tmp/.Xauthority \
           -v /tmp/.X11-unix:/tmp/.X11-unix \
           -v ${XAUTHORITY:-$HOME/.Xauthority}:/tmp/.Xauthority:ro \
@@ -199,7 +201,7 @@ Running the MoveIt Interactive Marker Demo with Isaac Sim
 
       .. code-block:: bash
 
-        xhost +local:
+        xhost +SI:localuser:#1234
         docker run --name isaac-sim -d \
           --entrypoint bash \
           --gpus all \
@@ -207,6 +209,7 @@ Running the MoveIt Interactive Marker Demo with Isaac Sim
           --ipc=host \
           -e ACCEPT_EULA=Y \
           -e DISPLAY=$DISPLAY \
+          -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0} \
           -e XAUTHORITY=/tmp/.Xauthority \
           -v /tmp/.X11-unix:/tmp/.X11-unix \
           -v ${XAUTHORITY:-$HOME/.Xauthority}:/tmp/.Xauthority:ro \
@@ -238,7 +241,7 @@ Running the MoveIt Interactive Marker Demo with Isaac Sim
 
             ./python.sh isaac_moveit.py --headless --livestream
 
-          Open ``http://<host-ip>:8211/streaming/webrtc-client/`` in your browser to view the interactive viewport.
+          Connect using the native **Isaac Sim WebRTC Streaming Client** (see the `NVIDIA Livestream Clients guide <https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installation/manual_livestream_clients.html>`_ for installation and connection details).
 
    .. tab:: Local Workstation
 

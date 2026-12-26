@@ -221,6 +221,19 @@ def test_isaac_sim_6_1_execution():
             assert mocks["defined_cameras"][0] == env["CAMERA_PRIM_PATH"]
 
 
+def test_isaac_sim_6_1_livestream():
+    """Verify --livestream enables omni.kit.livestream.app on Isaac Sim 6.1."""
+    v6_version = ["6.1.0", "release", "6", "1", "0", "0"]
+    test_argv = ["isaac_moveit.py", "--headless", "--livestream"]
+
+    with patch.object(sys, "argv", test_argv):
+        with mock_isaac_sim_environment(
+            v6_version, is_ge_4_5=True, camera_exists=True
+        ) as mocks:
+            runpy.run_path(str(ISAAC_MOVEIT_PY), run_name="__main__")
+            assert "omni.kit.livestream.app" in mocks["enabled_extensions"]
+
+
 def test_isaac_sim_4_5_execution():
     """Verify script behavior and asset path selection under Isaac Sim 4.5."""
     # Isaac Sim 4.5 returns version with major '4'

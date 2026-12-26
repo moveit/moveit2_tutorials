@@ -133,6 +133,11 @@ if isaac_sim_ge_4_5_version:
 else:
     extensions.enable_extension("omni.isaac.ros2_bridge")
 
+# In Isaac Sim 6.1+, SimulationApp ignores CONFIG["livestream"]; enable the
+# WebRTC livestream extension explicitly.
+if is_livestream and isaac_sim_ge_4_5_version and isaac_sim_version >= (6, 1):
+    extensions.enable_extension("omni.kit.livestream.app")
+
 simulation_context = SimulationContext(stage_units_in_meters=1.0)
 
 # Locate Isaac Sim assets folder to load environment and robot stages
@@ -155,9 +160,7 @@ prims.create_prim(
     FRANKA_STAGE_PATH,
     "Xform",
     position=np.array([0, -0.64, 0]),
-    orientation=rotations.gf_rotation_to_np_array(
-        Gf.Rotation(Gf.Vec3d(0, 0, 1), 90)
-    ),
+    orientation=rotations.gf_rotation_to_np_array(Gf.Rotation(Gf.Vec3d(0, 0, 1), 90)),
     usd_path=assets_root_path + FRANKA_USD_PATH,
 )
 

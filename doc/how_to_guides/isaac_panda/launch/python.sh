@@ -16,6 +16,10 @@ ISAAC_SIM_PATH_OVERRIDE=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --isaac-path)
+            if [[ $# -lt 2 || -z "$2" ]]; then
+                echo "Error: --isaac-path requires a nonempty directory argument." >&2
+                exit 1
+            fi
             ISAAC_SIM_PATH_OVERRIDE="$2"
             shift 2
             ;;
@@ -77,7 +81,7 @@ fi
 
 # Check candidate directories for python.sh (excluding this script's directory to avoid recursion)
 for dir in "${CANDIDATE_DIRS[@]}"; do
-    if [[ -n "$dir" && "$dir" != "$CUR_SCRIPT_DIR" && -f "$dir/python.sh" ]]; then
+    if [[ -n "$dir" && -d "$dir" && ! "$dir" -ef "$CUR_SCRIPT_DIR" && -f "$dir/python.sh" ]]; then
         pushd "$dir" > /dev/null
         ./python.sh "${NEW_ARGS[@]}"
         RET=$?
@@ -98,12 +102,19 @@ if command -v docker &> /dev/null; then
         echo "Detected running Isaac Sim Docker container: '$RUNNING_CONTAINER'"
         echo "Forwarding execution into container..."
 
+        STAGING_DIR=$(docker exec "${RUNNING_CONTAINER}" mktemp -d /tmp/isaac_launch.XXXXXX) || exit 1
+        trap 'docker exec "${RUNNING_CONTAINER}" rm -rf "${STAGING_DIR}" >/dev/null 2>&1 || true' EXIT
+
         CONTAINER_ARGS=()
+        FILE_INDEX=0
         for arg in "${NEW_ARGS[@]}"; do
             if [[ -f "$arg" ]]; then
                 fname=$(basename "$arg")
-                docker cp "$arg" "${RUNNING_CONTAINER}:/tmp/${fname}" || exit 1
-                CONTAINER_ARGS+=("/tmp/${fname}")
+                dest_dir="${STAGING_DIR}/${FILE_INDEX}"
+                docker exec "${RUNNING_CONTAINER}" mkdir -p "${dest_dir}" || exit 1
+                docker cp "$arg" "${RUNNING_CONTAINER}:${dest_dir}/${fname}" || exit 1
+                CONTAINER_ARGS+=("${dest_dir}/${fname}")
+                FILE_INDEX=$((FILE_INDEX + 1))
             else
                 CONTAINER_ARGS+=("$arg")
             fi
@@ -115,6 +126,9 @@ if command -v docker &> /dev/null; then
         DOCKER_ENV_FLAGS=()
         if [[ -n "$DISPLAY" ]]; then
             DOCKER_ENV_FLAGS+=("-e" "DISPLAY=${DISPLAY}")
+        fi
+        if [[ -n "${ROS_DOMAIN_ID:-}" ]]; then
+            DOCKER_ENV_FLAGS+=("-e" "ROS_DOMAIN_ID=${ROS_DOMAIN_ID}")
         fi
 
         docker exec -i $DOCKER_TTY_FLAG "${DOCKER_ENV_FLAGS[@]}" "${RUNNING_CONTAINER}" /isaac-sim/python.sh "${CONTAINER_ARGS[@]}"

@@ -1,4 +1,4 @@
-ARG ROS_DISTRO=lyrical
+ARG ROS_DISTRO=jazzy
 
 FROM moveit/moveit2:${ROS_DISTRO}-source AS base-lyrical
 ARG CUDA_MAJOR_VERSION=13
@@ -92,7 +92,11 @@ RUN UBUNTU_VERSION=$(source /etc/os-release && echo "ubuntu${VERSION_ID//./}") &
         TORCH_INDEX="cu${CUDA_MAJOR}0"; \
       fi; \
     fi && \
-    pip3 install --no-cache-dir --break-system-packages \
+    PIP_BREAK_FLAG="" && \
+    if pip3 install --help 2>&1 | grep -q -- '--break-system-packages'; then \
+      PIP_BREAK_FLAG="--break-system-packages"; \
+    fi && \
+    pip3 install --no-cache-dir ${PIP_BREAK_FLAG} \
       torch torchvision \
       --index-url "https://download.pytorch.org/whl/${TORCH_INDEX}"
 
