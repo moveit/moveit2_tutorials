@@ -37,7 +37,7 @@ MoveIt Servo ships with a keyboard teleoperation demo that works out of the box.
 
    .. code-block:: bash
 
-       ros2 launch moveit_servo demo_ros_api.launch.py
+       ros2 launch moveit_servo_demos demo_ros_api.launch.py
 
 3. In a second terminal, source the workspace and start the keyboard input node.
 
@@ -111,7 +111,7 @@ Steps
    .. code-block:: bash
 
        source ~/ws_moveit/install/setup.bash
-       ros2 launch moveit_servo demo_ros_api.launch.py
+       ros2 launch moveit_servo_demos demo_ros_api.launch.py
 
 2. In a second terminal, source the workspace and launch the ``joy`` node:
 

@@ -77,7 +77,7 @@ Once your :code:`kinematics.yaml` file has been populated, include it with the R
     )
 
 
-The above excerpt is taken from :moveit_codedir:`demo_ros_api.launch.py <moveit_ros/moveit_servo/launch/demo_ros_api.launch.py>` in MoveIt.
+The above excerpt is taken from :moveit_codedir:`demo_ros_api.launch.py <moveit_ros/moveit_servo_demos/launch/demo_ros_api.launch.py>` in MoveIt.
 In the above example, the :code:`kinematics.yaml` file is taken from the :moveit_resources_codedir:`moveit_resources </>` repository in the workspace, specifically :code:`moveit_resources/panda_moveit_config/config/kinematics.yaml`.
 The actual ROS parameter names that get passed by loading the yaml file are of the form :code:`robot_description_kinematics.<group_name>.<param_name>`, e.g. :code:`robot_description_kinematics.panda_arm.kinematics_solver`.
 
@@ -352,20 +352,20 @@ The status of MoveIt Servo resulting from the last command can be obtained by:
 Use the status for higher-level decision making — for example, to stop sending commands
 when the arm reaches a singularity or collision.
 
-See :moveit_codedir:`moveit_servo/demos <moveit_ros/moveit_servo/demos/cpp_interface>` for complete examples of using the C++ interface.
-The demos can be launched using the launch files found in :moveit_codedir:`moveit_servo/launch <moveit_ros/moveit_servo/launch>`.
+See :moveit_codedir:`moveit_servo_demos/src <moveit_ros/moveit_servo_demos/src>` for complete examples of using the C++ interface.
+The demos can be launched using the launch files found in :moveit_codedir:`moveit_servo_demos/launch <moveit_ros/moveit_servo_demos/launch>`.
 
 .. code-block:: bash
 
-    ros2 launch moveit_servo demo_joint_jog.launch.py
-    ros2 launch moveit_servo demo_twist.launch.py
-    ros2 launch moveit_servo demo_pose.launch.py
+    ros2 launch moveit_servo_demos demo_joint_jog.launch.py
+    ros2 launch moveit_servo_demos demo_twist.launch.py
+    ros2 launch moveit_servo_demos demo_pose.launch.py
 
 
 Using the ROS API
 -----------------
 
-To use MoveIt Servo through the ROS interface, it must be launched as a ``Node`` or ``Component`` along with the required parameters as seen :moveit_codedir:`here <moveit_ros/moveit_servo/launch/demo_ros_api.launch.py>`.
+To use MoveIt Servo through the ROS interface, it must be launched as a ``Node`` or ``Component`` along with the required parameters as seen :moveit_codedir:`here <moveit_ros/moveit_servo_demos/launch/demo_ros_api.launch.py>`.
 
 When using MoveIt Servo with the ROS interface the commands are ROS messages of the following types published to respective topics specified by the Servo parameters.
 
@@ -413,7 +413,7 @@ Launch ROS interface demo:
 
 .. code-block:: bash
 
-    ros2 launch moveit_servo demo_ros_api.launch.py
+    ros2 launch moveit_servo_demos demo_ros_api.launch.py
 
 Once the demo is running, the robot can be teleoperated through the keyboard.
 
