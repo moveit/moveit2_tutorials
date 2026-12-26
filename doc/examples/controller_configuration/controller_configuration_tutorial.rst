@@ -14,6 +14,27 @@ MoveIt Controller Managers
 --------------------------
 The base class of controller managers is called MoveItControllerManager (MICM). One of the child classes of MICM is known as Ros2ControlManager (R2CM) and it is the best way to interface with ros2_control. The R2CM can parse the joint names in a trajectory command coming from MoveIt and activate the appropriate controllers. For example, it can automatically switch between controlling two manipulators in a single joint group at once to a single manipulator. To use a R2CM, just set :code:`moveit_manage_controllers = true` in the launch file. `Example R2CM launch file <https://github.com/moveit/moveit_resources/blob/ros2/panda_moveit_config/launch/demo.launch.py>`_.
 
+How MoveIt Executes a Joint Trajectory
+--------------------------------------
+
+Suppose your robot has two arms, each with its own ``FollowJointTrajectory`` controller.
+When you send a trajectory for both arms to the ``ExecuteTrajectory`` action, ``move_group`` passes it to the trajectory execution manager.
+The manager uses the joint names reported by the MoveIt controller manager plugin to select a set of controllers that covers the actuated joints in the trajectory.
+
+In this example, the trajectory execution manager splits each waypoint into two parts, one for each arm.
+Each part contains only that arm's joint values and keeps the original ``time_from_start``.
+For example, a waypoint at two seconds appears at the two-second mark in both controller goals.
+The manager queues these parts together as one trajectory.
+
+Before sending the goals, the manager checks which controllers the plugin reports as active.
+With ``MoveItSimpleControllerManager``, start the controllers yourself.
+For automatic :ref:`controller switching <doc/examples/controller_configuration/controller_configuration_tutorial:Controller Switching and Namespaces>` with ``ros2_control``, set ``moveit_controller_manager`` to ``moveit_ros_control_interface/Ros2ControlManager`` and ``moveit_manage_controllers`` to ``true``.
+
+The plugin provides a handle for each controller.
+The trajectory execution manager sends both goals through these handles before waiting for the results.
+If :ref:`execution duration monitoring <doc/examples/controller_configuration/controller_configuration_tutorial:Trajectory Execution Manager Options>` is enabled and execution times out, the manager requests cancellation of the active goals.
+When the queue contains multiple trajectories, the manager executes them in order and stops at the first failure.
+
 MoveIt Controller Interfaces
 ----------------------------
 
