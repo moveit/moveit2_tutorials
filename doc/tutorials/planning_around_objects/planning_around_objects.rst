@@ -3,6 +3,11 @@ Planning Around Objects
 
 This tutorial will introduce you to inserting objects into the planning scene and planning around them.
 
+.. tip::
+
+   The complete reference ``hello_moveit.cpp`` source for the end of this tutorial is available at :codedir:`hello_moveit.cpp <tutorials/planning_around_objects/hello_moveit.cpp>` (or locally at ``src/moveit2_tutorials/doc/tutorials/planning_around_objects/hello_moveit.cpp``).
+   In prebuilt ``-tutorial-source`` Docker images, this completed ``hello_moveit`` package is already built at ``/root/ws_moveit/src/hello_moveit`` — see :ref:`Reading and Editing Files in the Container <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Reading and Editing Files in the Container>` to inspect or edit it.
+
 Prerequisites
 -------------
 

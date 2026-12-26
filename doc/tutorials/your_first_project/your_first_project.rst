@@ -5,6 +5,12 @@ This tutorial will step you through writing your first C++ application with Move
 
 Warning: Most features in MoveIt will not work properly since additional parameters are required for full Move Group functionality. For a full setup, please continue with the :doc:`Move Group C++ Interface Tutorial </doc/examples/move_group_interface/move_group_interface_tutorial>`.
 
+.. tip::
+
+   The complete reference ``hello_moveit.cpp`` source for this tutorial is already available at :codedir:`kinova_hello_moveit.cpp <tutorials/your_first_project/kinova_hello_moveit.cpp>` (or locally at ``src/moveit2_tutorials/doc/tutorials/your_first_project/kinova_hello_moveit.cpp``) if you prefer to inspect or copy it instead of typing every snippet by hand.
+   Note that ``moveit2_tutorials`` does **not** compile this reference file — still follow Step 1 below to create your ``hello_moveit`` package, then copy or write the code into ``hello_moveit/src/hello_moveit.cpp``.
+   *(If you are using a prebuilt ``-tutorial-source`` Docker image from :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`, a completed ``hello_moveit`` package from the end of :doc:`Planning Around Objects </doc/tutorials/planning_around_objects/planning_around_objects>` is already built at ``/root/ws_moveit/src/hello_moveit``.)*
+
 Prerequisites
 -------------
 
@@ -19,9 +25,14 @@ Steps
 1 Create a package
 ^^^^^^^^^^^^^^^^^^
 
+.. note::
+
+   If you are using a prebuilt Docker container from :doc:`Getting Started </doc/tutorials/getting_started/getting_started>`, create ``hello_moveit`` in a separate host bind-mounted overlay workspace (such as ``~/ws_tutorials/src``) rather than inside the prebuilt ``/root/ws_moveit`` underlay — see :ref:`Use Your Own Code (Overlay Workspace) <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Use Your Own Code (Overlay Workspace)>`.
+   That lets you edit ``hello_moveit.cpp`` with your host editor, keeps your code on the host across container restarts, and avoids rebuilding MoveIt 2 (in Step 2.1, run ``colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug`` from ``~/ws_tutorials`` instead of ``colcon build --mixin debug``).
+
 Open a terminal and `source your ROS 2 installation <https://docs.ros.org/en/{DISTRO}/Tutorials/Configuring-ROS2-Environment.html>`_ so that ``ros2`` commands will work.
 
-Navigate to your ``ws_moveit`` directory you created in the :doc:`Getting Started Tutorial </doc/tutorials/getting_started/getting_started>`.
+Navigate to your ``ws_moveit`` directory you created in the :doc:`Getting Started Tutorial </doc/tutorials/getting_started/getting_started>` (or ``~/ws_tutorials`` if using a Docker overlay workspace).
 
 Change directory into the ``src`` directory, as that is where we put our source code.
 
@@ -40,6 +51,11 @@ Note that we added ``moveit_ros_planning_interface`` and ``rclcpp`` as dependenc
 This will create the necessary changes in the ``package.xml`` and ``CMakeLists.txt`` files so that we can depend on these two packages.
 
 Open the new source file created for you at ``ws_moveit/src/hello_moveit/src/hello_moveit.cpp`` in your favorite editor.
+
+.. note::
+
+   - **Docker bind-mounted overlay:** edit ``~/ws_tutorials/src/hello_moveit/src/hello_moveit.cpp`` directly on your host machine. If saving fails with a permission error because ``ros2 pkg create`` ran as ``root`` inside the container, run ``sudo chown -R "$(id -u):$(id -g)" ~/ws_tutorials/src/hello_moveit`` on the host.
+   - **Reading or editing inside the container:** if you want to inspect or edit files directly inside the Docker container (for example via VS Code's *Attach to Running Container*, ``less``, or installing ``nano``), see :ref:`Reading and Editing Files in the Container <doc/how_to_guides/how_to_setup_docker_containers_in_ubuntu:Reading and Editing Files in the Container>`.
 
 2 Create a ROS Node and Executor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -84,6 +100,7 @@ Change the directory back to the workspace directory ``ws_moveit`` and run this 
   colcon build --mixin debug
 
 After this succeeds, **open a new terminal**, then source the workspace environment script in that new terminal so that we can run our program.
+*(If using Docker, open a host terminal, attach to the running container with ``docker exec -it moveit2_container /bin/bash``, and source ``~/ws_tutorials/install/setup.bash`` for an overlay workspace or ``/root/ws_moveit/install/setup.bash`` otherwise.)*
 
 .. code-block:: bash
 
@@ -179,6 +196,7 @@ In the workspace directory, ``ws_moveit``, run this command:
 
 After this succeeds, we need to reuse the demo launch file from the previous tutorial to start RViz and the MoveGroup node.
 In a separate terminal, source the workspace and then execute this:
+*(In Docker, attach another shell to ``moveit2_container`` with ``docker exec -it moveit2_container /bin/bash`` and source your workspace; note that ``demo.launch.py`` requires ``moveit2_tutorials`` to be built in your underlay such as ``-tutorial-source`` or in your overlay workspace.)*
 
 .. code-block:: bash
 
